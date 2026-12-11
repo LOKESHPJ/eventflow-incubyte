@@ -10,3 +10,6 @@ dist/
 *.tsbuildinfo
 backend/static/
 
+# Obsidian vault UI state (keep the Markdown notes, ignore local workspace data)
+docs/planning/.obsidian/
+

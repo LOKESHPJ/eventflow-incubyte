@@ -469,6 +469,7 @@ docs/
   photo-credits.md   # Unsplash category photography
   test-report.md     # test results and coverage
   test-output.txt    # raw pytest output
+  planning/          # Obsidian vault: specs, test plan, ADRs, traceability
 scripts/
   verify_tdd.py      # checks out red/green commits and verifies them
 CONTRIBUTING.md      # commit, review, pairing and AI workflow
@@ -493,6 +494,13 @@ prompts/             # public ChatGPT conversation link
   headers are part of the service, not an afterthought.
 - **Accessible UI.** Forms are labelled, dialogs announce their role, Escape closes them, focus is
   visible and a skip link bypasses navigation.
+
+## Planning vault (Obsidian)
+
+The product spec, technical spec, test plan, delivery plan, risk register, decision records and
+traceability matrix live in [`docs/planning/`](docs/planning/). Open that folder as an Obsidian vault
+and start at [`00-project-home.md`](docs/planning/00-project-home.md). The notes use plain Markdown,
+wikilinks, callouts and Mermaid, so they also read correctly on GitHub.
 
 ## TDD workflow
 

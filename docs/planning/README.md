@@ -1,0 +1,57 @@
+# EventFlow — Planning Vault
+
+This folder is a self-contained **Obsidian vault** for the EventFlow project. It holds the product
+spec, technical spec, test plan, delivery plan, decisions and traceability in one place.
+
+## Open it in Obsidian
+
+1. Open Obsidian.
+2. Choose **Open folder as vault**.
+3. Select:
+
+   ```text
+   C:\Users\acer\eventflow-incubyte\docs\planning
+   ```
+
+4. Start at [[00-project-home|Project home]].
+
+Obsidian will create a local `.obsidian/` settings folder. Its workspace/cache files are ignored by
+Git, so the vault stays clean.
+
+## What is inside
+
+| Note | Purpose |
+| --- | --- |
+| [[00-project-home|Project home]] | Status, metrics, links and a 10-minute review path |
+| [[01-product-spec|Product spec]] | Users, journeys, functional and non-functional requirements |
+| [[02-technical-spec|Technical spec]] | Architecture, data model, API, state machines and security |
+| [[03-test-plan|Test plan]] | Strategy, environments, entry/exit criteria and coverage |
+| [[04-test-cases|Test cases]] | Requirement-linked manual and automated cases |
+| [[05-delivery-plan|Delivery plan]] | Slices, milestones, definition of done and release checklist |
+| [[06-traceability|Traceability]] | Requirement → code → test → evidence |
+| [[07-risk-register|Risk register]] | Risks, impact, mitigation and owner |
+| [[08-decisions/adr-001-react-router|Decision records]] | The “why” behind the main technical choices |
+| [[09-team-update|Team update]] | Current status, review path and next steps |
+
+## Conventions
+
+- `FR-*` functional requirements, `NFR-*` non-functional requirements.
+- `TC-*` test cases, `ADR-*` architecture decision records.
+- `#status/active`, `#status/done`, `#risk/open` tags keep the graph filterable.
+- Commit references are the source of truth for TDD evidence.
+- Mermaid diagrams render natively in Obsidian reading mode.
+
+## Provenance
+
+This dossier is a **living specification**. It was assembled from the Incubyte assessment brief, the
+shipped implementation and the actual Git history, then kept alongside the code. It is not a
+retroactive claim that every note existed before the first commit; it is the specification and test
+plan the project is held to now, with executable evidence behind each claim.
+
+## Related repository docs
+
+- [README](../../README.md)
+- [Architecture](../architecture.md)
+- [Test report](../test-report.md)
+- [TDD evidence](../tdd-evidence.md)
+- [Assessment compliance](../assessment-compliance.md)
