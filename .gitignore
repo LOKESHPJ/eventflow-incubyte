@@ -12,4 +12,6 @@ backend/static/
 
 # Obsidian vault UI state (keep the Markdown notes, ignore local workspace data)
 docs/planning/.obsidian/
+# Empty nested vault created while choosing the folder in Obsidian
+docs/planning/Eventflow/
 
