@@ -346,11 +346,13 @@ export default function App() {
           )}
         </nav>
         <div className="topbar-end">
-          <span className="user-chip">
-            <span className="user-dot">{user.name.slice(0, 1).toUpperCase()}</span>
-            <span>{user.name.split(' ')[0]}</span>
-            {user.role === 'admin' && <em>Admin</em>}
-          </span>
+          {!user.email.endsWith('@eventflow.dev') && (
+            <span className="user-chip">
+              <span className="user-dot">{user.name.slice(0, 1).toUpperCase()}</span>
+              <span>{user.name.split(' ')[0]}</span>
+              {user.role === 'admin' && <em>Admin</em>}
+            </span>
+          )}
           <button className="logout" onClick={logout}>Sign out</button>
         </div>
       </header>
