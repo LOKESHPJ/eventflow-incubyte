@@ -20,7 +20,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import type { BookingDetail, EventItem, Hold, HoldSeat, Recommendation, Seat, SeatMap, Show } from '../api';
+import type { Booking, BookingDetail, EventItem, Hold, HoldSeat, Recommendation, Seat, SeatMap, Show } from '../api';
 import { request } from '../api';
 import { dateParts, formatDateTime, money } from '../lib/format';
 import { formatCountdown, selectedTotalCents, toggleSeatId } from '../lib/seats';
@@ -243,26 +243,36 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
     return [...groups.entries()];
   }, [hold]);
 
+  const isGeneral = seatMap?.show.booking_mode === 'general';
+  const generalEvent = shows.length > 0 && shows.every((show) => show.booking_mode === 'general');
+
   const preferenceSeats = useMemo(
-    () => (seatMap
+    () => (seatMap && !isGeneral
       ? seatMap.seats.filter((seat) =>
         (tierFilter === 'all' || seat.tier === tierFilter) &&
         (preference !== 'accessible' || seat.kind === 'accessible'))
       : []),
-    [seatMap, tierFilter, preference],
+    [seatMap, tierFilter, preference, isGeneral],
   );
   const availablePreferenceSeats = preferenceSeats.filter((seat) => seat.status === 'available');
-  const priceFrom = (availablePreferenceSeats.length ? availablePreferenceSeats : preferenceSeats).reduce(
-    (min, seat) => (min === 0 || seat.price_cents < min ? seat.price_cents : min),
-    0,
-  );
+  const generalPriceCents = isGeneral
+    ? (seatMap?.show.min_price_cents || Math.round(event.ticket_price * 100))
+    : 0;
+  const priceFrom = isGeneral
+    ? generalPriceCents
+    : (availablePreferenceSeats.length ? availablePreferenceSeats : preferenceSeats).reduce(
+      (min, seat) => (min === 0 || seat.price_cents < min ? seat.price_cents : min),
+      0,
+    );
   const cheapestTier = availablePreferenceSeats.reduce<Seat | null>(
     (best, seat) => (!best || seat.price_cents < best.price_cents ? seat : best),
     null,
   );
-  const quantityTierLabel = tierFilter === 'all'
-    ? (preference === 'accessible' ? 'ACCESSIBLE' : (cheapestTier?.tier ?? 'BEST AVAILABLE')).toUpperCase()
-    : tierFilter.toUpperCase();
+  const quantityTierLabel = isGeneral
+    ? 'STANDING ROOM'
+    : tierFilter === 'all'
+      ? (preference === 'accessible' ? 'ACCESSIBLE' : (cheapestTier?.tier ?? 'BEST AVAILABLE')).toUpperCase()
+      : tierFilter.toUpperCase();
   const remaining = Math.max(0, partySize - selected.length);
 
   const currentShow = seatMap?.show ?? shows.find((show) => show.id === showId) ?? null;
@@ -277,8 +287,6 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
 
   function chooseShow(show: Show) {
     const same = show.id === showId && !!seatMap;
-    setShowId(show.id);
-    setStep('seats');
     setSelected([]);
     setBestsellerIds([]);
     setRecommendation(null);
@@ -288,6 +296,26 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
     setPartySize(2);
     setPendingSize(2);
     setAutoPick(false);
+    setPreference('together');
+
+    if (show.booking_mode === 'general') {
+      setShowId(null);
+      setSeatMap({
+        show,
+        sections: [],
+        seats: [],
+        stage_label: 'STANDING ROOM',
+        layout_key: 'standing',
+        hold_minutes: 10,
+        max_tickets: 10,
+      });
+      setStep('seats');
+      setQuantityOpen(true);
+      return;
+    }
+
+    setShowId(show.id);
+    setStep('seats');
     if (same) setQuantityOpen(true);
     else openQuantityRef.current = true;
   }
@@ -331,9 +359,16 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
   function confirmQuantity() {
     const size = Math.min(10, Math.max(1, pendingSize));
     setPartySize(size);
-    setSelected((ids) => ids.slice(0, size));
     setQuantityOpen(false);
     setQuantityError('');
+    if (isGeneral) {
+      setSelected([]);
+      setBestsellerIds([]);
+      setRecommendation(null);
+      setStep('checkout');
+      return;
+    }
+    setSelected((ids) => ids.slice(0, size));
     if (autoPick) {
       void autoPickSeats(size);
     } else {
@@ -372,6 +407,26 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
   }
 
   async function pay() {
+    if (isGeneral) {
+      setPaying(true);
+      setError('');
+      try {
+        const created = await request<Booking>(`/api/events/${event.id}/book`, {
+          method: 'POST',
+          body: JSON.stringify({ tickets: partySize }),
+        });
+        const detail = await request<BookingDetail>(`/api/bookings/${created.id}`);
+        setBooking(detail);
+        setHold(null);
+        setStep('confirmed');
+        onBooked(detail);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setPaying(false);
+      }
+      return;
+    }
     if (!hold) return;
     setPaying(true);
     setError('');
@@ -405,6 +460,12 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
   }
 
   async function backToSeats() {
+    if (isGeneral) {
+      setStep('seats');
+      setQuantityOpen(true);
+      setError('');
+      return;
+    }
     await releaseCurrentHold();
     setStep('seats');
     setSelected([]);
@@ -436,7 +497,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
 
   function addToCalendar() {
     if (!booking) return;
-    const start = booking.show_starts_at ?? event.starts_at;
+    const start = booking.show_starts_at ?? seatMap?.show.starts_at ?? event.starts_at;
     downloadIcs(
       `eventflow-${booking.reference}.ics`,
       buildIcs({
@@ -511,7 +572,11 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
               <div className="bms-show-lead">
                 <p className="eyebrow">STEP 1 · CHOOSE A SHOWTIME</p>
                 <h3>Pick a time. Then tell us who’s coming.</h3>
-                <p>Party size comes first. Smart Match finds seats that keep your group together.</p>
+                <p>
+                  {generalEvent
+                    ? 'This is a standing-room event. Choose your party size, then confirm — no assigned seats.'
+                    : 'Party size comes first. Smart Match finds seats that keep your group together.'}
+                </p>
               </div>
               <div className="bms-date-strip" role="tablist" aria-label="Show dates">
                 {showDates.map((date) => (
@@ -571,7 +636,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                         {group.shows.map((show) => (
                           <button key={show.id} className="bms-showtime" onClick={() => chooseShow(show)}>
                             <b>{showTime(show.starts_at)}</b>
-                            <small>Reserved</small>
+                            <small>{show.booking_mode === 'general' ? 'Standing' : 'Reserved'}</small>
                           </button>
                         ))}
                       </div>
@@ -599,7 +664,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
             </div>
           )}
 
-          {!loading && step === 'seats' && seatMap && (
+          {!loading && step === 'seats' && seatMap && !isGeneral && (
             <div className="seat-stage">
               <div className="seat-stage-main">
                 <div className="bms-seat-head">
@@ -616,7 +681,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                         onClick={() => chooseShow(show)}
                       >
                         {showTime(show.starts_at)}
-                        <small>Reserved</small>
+                        <small>{show.booking_mode === 'general' ? 'Standing' : 'Reserved'}</small>
                       </button>
                     ))}
                   </div>
@@ -713,7 +778,81 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
             </div>
           )}
 
-          {!loading && step === 'checkout' && hold && seatMap && (
+          {!loading && step === 'seats' && seatMap && isGeneral && (
+            <div className="general-stage">
+              <div className="general-stage-card">
+                <p className="eyebrow">STEP 2 · YOUR PARTY</p>
+                <h3>Standing room</h3>
+                <p>This is a general-admission event. There are no assigned seats; choose your party size and arrive early for the best spot.</p>
+                <div className="general-stage-meta">
+                  <span><MapPin size={13} /> {seatMap.show.venue_name}</span>
+                  <span><CalendarDays size={13} /> {formatDateTime(seatMap.show.starts_at)}</span>
+                </div>
+                <button className="primary" onClick={openQuantity}>
+                  {partySize} ticket{partySize === 1 ? '' : 's'} · Change
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!loading && step === 'checkout' && seatMap && isGeneral && (
+            <div className="checkout-grid">
+              <div className="checkout-main">
+                <p className="eyebrow">STEP 3 · CHECKOUT</p>
+                <h3>Review &amp; confirm</h3>
+                <div className="checkout-event">
+                  <span className="checkout-date"><b>{dateParts(seatMap.show.starts_at).day}</b>{dateParts(seatMap.show.starts_at).month}</span>
+                  <div>
+                    <b>{event.name}</b>
+                    <span><CalendarDays size={13} /> {formatDateTime(seatMap.show.starts_at)}</span>
+                    <span><MapPin size={13} /> {seatMap.show.venue_name}</span>
+                  </div>
+                </div>
+
+                <div className="checkout-seats">
+                  <div className="checkout-group">
+                    <div className="checkout-group-head">
+                      <span>General admission</span>
+                      <small>{partySize} × {money(priceFrom / 100)}</small>
+                    </div>
+                    <div className="checkout-seat-labels">
+                      <span>Standing room</span>
+                      <span>No assigned seat</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pay-box">
+                  <ShieldCheck size={20} />
+                  <div>
+                    <b>Simulated payment</b>
+                    <p>This demo never charges a card and stores no payment details. Your booking is confirmed instantly.</p>
+                  </div>
+                  <span className="demo-pill">DEMO</span>
+                </div>
+              </div>
+
+              <aside className="checkout-side">
+                <div className="price-lines">
+                  <div><span>Tickets ({partySize})</span><b>{money((priceFrom * partySize) / 100)}</b></div>
+                  <div><span>Booking fee</span><b>{money(0)}</b></div>
+                  <div><span>Taxes</span><b>Included</b></div>
+                  <div className="grand"><span>Total</span><b>{money((priceFrom * partySize) / 100)}</b></div>
+                </div>
+                <div className="checkout-clock">
+                  <Ticket size={15} />
+                  <span>Standing room · arrive early</span>
+                </div>
+                <button className="primary wide" onClick={pay} disabled={paying}>
+                  {paying ? 'Confirming…' : <>Pay {money((priceFrom * partySize) / 100)} <ArrowRight size={15} /></>}
+                </button>
+                <button className="ghost-btn wide" onClick={backToSeats} disabled={paying}>Change quantity</button>
+                <p className="tiny-note">By confirming you agree to the demo booking terms. General admission has no assigned seat.</p>
+              </aside>
+            </div>
+          )}
+
+          {!loading && step === 'checkout' && hold && seatMap && !isGeneral && (
             <div className="checkout-grid">
               <div className="checkout-main">
                 <p className="eyebrow">STEP 3 · CHECKOUT</p>
@@ -791,28 +930,38 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
               </div>
 
               <div className="confirm-event">
-                <span className="checkout-date"><b>{dateParts(booking.show_starts_at ?? event.starts_at).day}</b>{dateParts(booking.show_starts_at ?? event.starts_at).month}</span>
+                <span className="checkout-date"><b>{dateParts(booking.show_starts_at ?? seatMap?.show.starts_at ?? event.starts_at).day}</b>{dateParts(booking.show_starts_at ?? seatMap?.show.starts_at ?? event.starts_at).month}</span>
                 <div>
                   <b>{event.name}</b>
-                  <span><CalendarDays size={13} /> {formatDateTime(booking.show_starts_at ?? event.starts_at)}</span>
-                  <span><MapPin size={13} /> {booking.venue_name ?? event.venue}</span>
+                  <span><CalendarDays size={13} /> {formatDateTime(booking.show_starts_at ?? seatMap?.show.starts_at ?? event.starts_at)}</span>
+                  <span><MapPin size={13} /> {booking.venue_name ?? seatMap?.show.venue_name ?? event.venue}</span>
                 </div>
               </div>
 
-              <div className="ticket-stack">
-                {booking.items.map((item) => (
-                  <div className="mini-ticket" key={item.ticket_code}>
-                    <div>
-                      <b>{item.seat_label}</b>
-                      <span>{money(item.price_cents / 100)} · Admit one</span>
-                    </div>
-                    <div className="ticket-code">
-                      <code>{item.ticket_code}</code>
-                      <div className="barcode" aria-hidden="true" />
-                    </div>
+              {booking.items.length === 0 ? (
+                <div className="general-confirm-note">
+                  <Ticket size={20} />
+                  <div>
+                    <b>General admission</b>
+                    <span>No assigned seat. Show {booking.reference} at the door and arrive early.</span>
                   </div>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <div className="ticket-stack">
+                  {booking.items.map((item) => (
+                    <div className="mini-ticket" key={item.ticket_code}>
+                      <div>
+                        <b>{item.seat_label}</b>
+                        <span>{money(item.price_cents / 100)} · Admit one</span>
+                      </div>
+                      <div className="ticket-code">
+                        <code>{item.ticket_code}</code>
+                        <div className="barcode" aria-hidden="true" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="modal-actions confirm-actions">
                 <button className="ghost-btn" onClick={addToCalendar}><CalendarPlus size={15} /> Add to calendar</button>
@@ -828,7 +977,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
             <section className="quantity-card">
               <button className="quantity-close" onClick={() => setQuantityOpen(false)} aria-label="Close seat count"><X size={17} /></button>
               <p className="eyebrow quantity-eyebrow">STEP 2 · YOUR PARTY</p>
-              <h3 id="quantity-title">How many seats?</h3>
+              <h3 id="quantity-title">{isGeneral ? 'How many tickets?' : 'How many seats?'}</h3>
               <div className="quantity-art" aria-hidden="true">
                 <svg viewBox="0 0 220 92">
                   {Array.from({ length: 10 }, (_, index) => {
@@ -837,6 +986,19 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                     const x = 58 + column * 24;
                     const y = 30 + row * 26;
                     const active = index < pendingSize;
+                    if (isGeneral) {
+                      return (
+                        <circle
+                          key={index}
+                          cx={x + 9}
+                          cy={y + 9}
+                          r={7}
+                          fill={active ? '#d8ff6a' : '#fffdf8'}
+                          stroke="#123c2e"
+                          strokeWidth={active ? 1.8 : 1}
+                        />
+                      );
+                    }
                     return (
                       <g key={index}>
                         <rect
@@ -856,11 +1018,11 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                     );
                   })}
                   <text x="110" y="88" textAnchor="middle" className="quantity-art-label">
-                    {pendingSize} seat{pendingSize === 1 ? '' : 's'} · {quantityTierLabel}
+                    {pendingSize} {isGeneral ? 'ticket' : 'seat'}{pendingSize === 1 ? '' : 's'} · {quantityTierLabel}
                   </text>
                 </svg>
               </div>
-              <div className="quantity-numbers" role="group" aria-label="Number of seats">
+              <div className="quantity-numbers" role="group" aria-label={`Number of ${isGeneral ? 'tickets' : 'seats'}`}>
                 {Array.from({ length: 10 }, (_, index) => index + 1).map((size) => (
                   <button
                     key={size}
@@ -872,44 +1034,48 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                   </button>
                 ))}
               </div>
-              <div className="quantity-preferences">
-                <span>Smart Match by</span>
-                <div className="preference-pills" role="group" aria-label="Smart Match preference">
-                  {PREFERENCES.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.key}
-                        className={preference === item.key ? 'active' : ''}
-                        onClick={() => setPreference(item.key)}
-                        aria-pressed={preference === item.key}
-                      >
-                        <Icon size={12} /> {item.label}
-                      </button>
-                    );
-                  })}
+              {!isGeneral && (
+                <div className="quantity-preferences">
+                  <span>Smart Match by</span>
+                  <div className="preference-pills" role="group" aria-label="Smart Match preference">
+                    {PREFERENCES.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.key}
+                          className={preference === item.key ? 'active' : ''}
+                          onClick={() => setPreference(item.key)}
+                          aria-pressed={preference === item.key}
+                        >
+                          <Icon size={12} /> {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <small>{PREFERENCES.find((item) => item.key === preference)?.blurb}</small>
                 </div>
-                <small>{PREFERENCES.find((item) => item.key === preference)?.blurb}</small>
-              </div>
+              )}
               <div className="quantity-tier">
                 <span>{quantityTierLabel}</span>
                 <b>{money(priceFrom / 100)}</b>
                 <small>Available</small>
               </div>
-              <label className="quantity-bestseller">
-                <span>Let</span>
-                <input
-                  type="checkbox"
-                  checked={autoPick}
-                  onChange={(changeEvent) => setAutoPick(changeEvent.target.checked)}
-                  aria-label="Let Smart Match pick the seats"
-                />
-                <b>Smart Match</b>
-                <span>pick the best seats for my group — same price.</span>
-              </label>
+              {!isGeneral && (
+                <label className="quantity-bestseller">
+                  <span>Let</span>
+                  <input
+                    type="checkbox"
+                    checked={autoPick}
+                    onChange={(changeEvent) => setAutoPick(changeEvent.target.checked)}
+                    aria-label="Let Smart Match pick the seats"
+                  />
+                  <b>Smart Match</b>
+                  <span>pick the best seats for my group — same price.</span>
+                </label>
+              )}
               {quantityError && <p className="quantity-error" role="alert">{quantityError}</p>}
               <button className="quantity-cta" onClick={confirmQuantity} disabled={recommending}>
-                {recommending ? 'Finding seats…' : 'Select Seats'}
+                {recommending ? 'Finding seats…' : isGeneral ? 'Continue' : 'Select Seats'}
               </button>
             </section>
           </div>

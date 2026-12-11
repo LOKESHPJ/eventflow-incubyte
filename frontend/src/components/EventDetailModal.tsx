@@ -111,7 +111,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
               <Heart size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save event'}
             </button>
             <button className="primary" onClick={onBook} disabled={disabled}>
-              {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Book now'} {!disabled && <ArrowRight size={15} />}
+              {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Get tickets'} {!disabled && <ArrowRight size={15} />}
             </button>
           </div>
         </div>

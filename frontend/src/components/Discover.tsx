@@ -374,7 +374,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                     </small>
                   </div>
                   <button className="book-btn" disabled={disabled} onClick={() => onBook(event)}>
-                    {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Book now'} {!disabled && <ArrowRight size={14} />}
+                    {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Get tickets'} {!disabled && <ArrowRight size={14} />}
                   </button>
                 </div>
               </div>

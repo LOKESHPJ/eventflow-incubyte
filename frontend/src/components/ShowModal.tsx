@@ -14,7 +14,8 @@ type Props = {
 export default function ShowModal({ event, busy, error, onClose, onSubmit }: Props) {
   const [venueName, setVenueName] = useState(event.venue);
   const [address, setAddress] = useState('');
-  const [layoutKey, setLayoutKey] = useState('grand-hall');
+  const [layoutKey, setLayoutKey] = useState('theatre');
+  const [capacity, setCapacity] = useState(400);
   const [startsAt, setStartsAt] = useState(toDatetimeLocal(event.starts_at));
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export default function ShowModal({ event, busy, error, onClose, onSubmit }: Pro
       layout_key: layoutKey,
       starts_at: start.toISOString(),
       doors_at: new Date(start.getTime() - 60 * 60 * 1000).toISOString(),
+      capacity: layoutKey === 'standing' ? capacity : undefined,
     });
   }
 
@@ -75,18 +77,34 @@ export default function ShowModal({ event, busy, error, onClose, onSubmit }: Pro
           <label className="form-field">
             Layout
             <select value={layoutKey} onChange={(changeEvent) => setLayoutKey(changeEvent.target.value)}>
-              <option value="grand-hall">Grand Hall · 144 seats</option>
-              <option value="studio">Studio · 144 seats</option>
+              <option value="theatre">Theatre · straight rows</option>
+              <option value="workshop">Workshop · tables</option>
+              <option value="stadium">Stadium · circular bowl</option>
+              <option value="comedy">Comedy · half circle</option>
+              <option value="standing">Standing room · no seats</option>
             </select>
           </label>
           <label className="form-field">
             Show starts
             <input type="datetime-local" value={startsAt} onChange={(changeEvent) => setStartsAt(changeEvent.target.value)} />
           </label>
+          {layoutKey === 'standing' && (
+            <label className="form-field">
+              Standing capacity
+              <input
+                type="number"
+                min={1}
+                max={100000}
+                value={capacity}
+                onChange={(changeEvent) => setCapacity(Math.max(1, Number(changeEvent.target.value) || 1))}
+              />
+            </label>
+          )}
         </div>
 
         <p className="show-modal-note">
-          This creates an interactive map with VIP, Premium, Regular and Accessible seats. Reserved seating cannot be added after a general-admission booking exists.
+          Seated layouts create VIP, Premium, Regular and Accessible inventory. Standing room creates
+          general-admission capacity instead. Reserved seating cannot be added after a booking exists.
         </p>
 
         {error && <p className="notice error">{error}</p>}

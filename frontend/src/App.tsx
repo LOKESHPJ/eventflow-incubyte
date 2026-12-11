@@ -179,7 +179,7 @@ export default function App() {
     setError('');
     try {
       const shows = await request<Show[]>(`/api/events/${event.id}/shows`);
-      if (shows.some((show) => show.booking_mode === 'reserved')) {
+      if (shows.length > 0) {
         setBookingEvent(null);
         setDetailEvent(null);
         setSeatEvent(event);

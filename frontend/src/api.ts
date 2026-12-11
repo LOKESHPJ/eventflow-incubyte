@@ -131,6 +131,7 @@ export type ShowInput = {
   layout_key: string;
   starts_at: string;
   doors_at?: string | null;
+  capacity?: number;
 };
 
 export type Seat = {
@@ -156,6 +157,7 @@ export type SeatMap = {
   sections: { id: number; name: string; code: string; tier: string; color: string; sort_order: number; x: number; y: number }[];
   seats: Seat[];
   stage_label: string;
+  layout_key?: string;
   hold_minutes: number;
   max_tickets: number;
 };

@@ -17,6 +17,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
   const [zoom, setZoom] = useState(1);
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const bestsellerSet = useMemo(() => new Set(bestseller), [bestseller]);
+  const circularLayout = map.layout_key === 'stadium' || map.layout_key === 'comedy';
 
   const displaySeats = useMemo<DisplaySeat[]>(() => {
     const rows = new Map<string, Seat[]>();
@@ -29,24 +30,30 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
       row.sort((a, b) => a.seat_number - b.seat_number);
       const aisleAfter = Math.ceil(row.length / 2);
       row.forEach((seat, index) => {
-        positions.set(seat.id, seat.x + (index >= aisleAfter ? 36 : 0));
+        positions.set(seat.id, seat.x + (!circularLayout && index >= aisleAfter ? 36 : 0));
       });
     }
     return map.seats.map((seat) => ({ ...seat, displayX: positions.get(seat.id) ?? seat.x }));
-  }, [map.seats]);
+  }, [map.seats, circularLayout]);
 
   const bounds = useMemo(() => {
     const xs = displaySeats.map((seat) => seat.displayX);
     const ys = displaySeats.map((seat) => seat.y);
-    const minX = Math.min(...xs, 0) - 62;
-    const maxX = Math.max(...xs, 640) + 34;
-    const minY = Math.min(...ys, 100) - 94;
-    const maxY = Math.max(...ys, 500) + 36;
+    const minX = Math.min(...xs) - 62;
+    const maxX = Math.max(...xs) + 34;
+    const minY = Math.min(...ys) - 94;
+    const maxY = Math.max(...ys) + 36;
     return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
   }, [displaySeats]);
 
   const centerX = bounds.minX + bounds.width / 2;
   const centerY = bounds.minY + bounds.height / 2;
+  const seatCenterX = displaySeats.length
+    ? (Math.min(...displaySeats.map((seat) => seat.displayX)) + Math.max(...displaySeats.map((seat) => seat.displayX))) / 2
+    : centerX;
+  const seatCenterY = displaySeats.length
+    ? (Math.min(...displaySeats.map((seat) => seat.y)) + Math.max(...displaySeats.map((seat) => seat.y))) / 2
+    : centerY;
   const stageY = bounds.minY + 10;
   const stageWidth = Math.min(330, bounds.width * 0.46);
 
@@ -81,6 +88,24 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
     }));
   }, [displaySeats]);
 
+  const tierLegend = useMemo(() => {
+    const colorBySection = new Map(map.sections.map((section) => [section.code, section.color]));
+    const found = new Map<string, { tier: string; color: string; min: number }>();
+    for (const seat of map.seats) {
+      const current = found.get(seat.tier);
+      if (!current) {
+        found.set(seat.tier, {
+          tier: seat.tier,
+          color: colorBySection.get(seat.section_code) ?? '#c9c1ee',
+          min: seat.price_cents,
+        });
+      } else if (seat.price_cents < current.min) {
+        current.min = seat.price_cents;
+      }
+    }
+    return [...found.values()].sort((a, b) => a.min - b.min);
+  }, [map.seats, map.sections]);
+
   const dimmed = (seat: Seat) => tierFilter !== 'all' && seat.tier !== tierFilter;
 
   return (
@@ -96,7 +121,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
         <button type="button" onClick={() => setZoom(1)} aria-label="Reset zoom"><Maximize2 size={14} /></button>
       </div>
 
-      <div className="seatmap-canvas">
+      <div className={`seatmap-canvas ${map.layout_key ?? 'theatre'}`}>
         <svg
           viewBox={`${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`}
           role="group"
@@ -114,18 +139,41 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
 
           <g transform={zoom === 1 ? undefined : `translate(${centerX} ${centerY}) scale(${zoom}) translate(${-centerX} ${-centerY})`}>
             <g className="stage-group">
-              <path
-                d={`M ${centerX - stageWidth / 2 - 34} ${stageY + 58} Q ${centerX} ${stageY - 20} ${centerX + stageWidth / 2 + 34} ${stageY + 58}`}
-                fill="none"
-                stroke="rgba(216,255,106,.18)"
-                strokeWidth="16"
-              />
-              <rect x={centerX - stageWidth / 2} y={stageY} width={stageWidth} height={30} rx={6} fill="url(#stage-fill)" />
-              <text x={centerX} y={stageY + 19} textAnchor="middle" className="stage-text">{map.stage_label}</text>
-              <path d={`M ${centerX - stageWidth / 2 + 16} ${stageY + 36} H ${centerX + stageWidth / 2 - 16}`} className="stage-glow" />
+              {map.layout_key === 'stadium' ? (
+                <>
+                  <ellipse cx={seatCenterX} cy={seatCenterY} rx={92} ry={56} fill="url(#stage-fill)" />
+                  <ellipse cx={seatCenterX} cy={seatCenterY} rx={92} ry={56} fill="none" stroke="rgba(216,255,106,.35)" strokeWidth="1.4" strokeDasharray="4 6" />
+                  <line x1={seatCenterX} y1={seatCenterY - 56} x2={seatCenterX} y2={seatCenterY + 56} stroke="rgba(216,255,106,.22)" strokeWidth="1.2" />
+                  <circle cx={seatCenterX} cy={seatCenterY} r={12} fill="none" stroke="rgba(216,255,106,.22)" strokeWidth="1.2" />
+                  <text x={seatCenterX} y={seatCenterY + 4} textAnchor="middle" className="stage-text">{map.stage_label}</text>
+                </>
+              ) : map.layout_key === 'comedy' ? (
+                <>
+                  <path
+                    d={`M ${seatCenterX - stageWidth / 2 - 22} ${stageY + 54} Q ${seatCenterX} ${stageY + 12} ${seatCenterX + stageWidth / 2 + 22} ${stageY + 54}`}
+                    fill="none"
+                    stroke="rgba(216,255,106,.18)"
+                    strokeWidth="14"
+                  />
+                  <rect x={seatCenterX - stageWidth / 2} y={stageY + 18} width={stageWidth} height={30} rx={15} fill="url(#stage-fill)" />
+                  <text x={seatCenterX} y={stageY + 37} textAnchor="middle" className="stage-text">{map.stage_label}</text>
+                </>
+              ) : (
+                <>
+                  <path
+                    d={`M ${centerX - stageWidth / 2 - 34} ${stageY + 58} Q ${centerX} ${stageY - 20} ${centerX + stageWidth / 2 + 34} ${stageY + 58}`}
+                    fill="none"
+                    stroke="rgba(216,255,106,.18)"
+                    strokeWidth="16"
+                  />
+                  <rect x={centerX - stageWidth / 2} y={stageY} width={stageWidth} height={30} rx={6} fill="url(#stage-fill)" />
+                  <text x={centerX} y={stageY + 19} textAnchor="middle" className="stage-text">{map.stage_label}</text>
+                  <path d={`M ${centerX - stageWidth / 2 + 16} ${stageY + 36} H ${centerX + stageWidth / 2 - 16}`} className="stage-glow" />
+                </>
+              )}
             </g>
 
-            {sectionLabels.map((section) => (
+            {!circularLayout && sectionLabels.map((section) => (
               <text key={section.id} x={section.x} y={section.y} textAnchor="middle" className="tier-label">
                 {section.label}
               </text>
@@ -217,6 +265,16 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
         <span><i className="legend-seat selected" /> Selected</span>
         <span><i className="legend-seat accessible">♿</i> Accessible</span>
       </div>
+
+      {circularLayout && (
+        <div className="tier-legend">
+          {tierLegend.map((tier) => (
+            <span key={tier.tier}>
+              <i style={{ background: tier.color }} /> {tier.tier} <small>from {money(tier.min / 100)}</small>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
