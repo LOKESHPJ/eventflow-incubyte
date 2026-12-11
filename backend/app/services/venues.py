@@ -81,6 +81,7 @@ def create_reserved_show(
     doors_at: datetime | None = None,
     layout_key: str = "grand-hall",
     address: str = "",
+    force: bool = False,
 ) -> models.Show:
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -88,9 +89,9 @@ def create_reserved_show(
         raise HTTPException(status_code=400, detail="Unknown venue layout")
     if as_utc(starts_at) <= _now():
         raise HTTPException(status_code=400, detail="Choose a future show time")
-    if event.shows:
+    if event.shows and not force:
         raise HTTPException(status_code=409, detail="This event already has a reserved show")
-    if event.bookings:
+    if event.bookings and not force:
         raise HTTPException(status_code=409, detail="This event already has booking history and cannot switch to reserved seating")
 
     venue = ensure_venue(db, venue_name.strip(), address.strip(), layout_key)

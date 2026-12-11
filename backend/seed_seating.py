@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from app import models
 from app.database import Base, SessionLocal, engine
 from app.security import hash_password
-from app.services.venues import STANDARD_SECTIONS, ensure_venue, price_cents_for
+from app.services.venues import STANDARD_SECTIONS, create_reserved_show, ensure_venue, price_cents_for
 from app.timeutils import as_utc
 
 Base.metadata.create_all(bind=engine)
@@ -109,6 +109,22 @@ def main():
             for booking in db.query(models.Booking).filter_by(event_id=event.id, status="confirmed").all()
         )
         event.seats_available = max(0, total_seats - confirmed_tickets)
+
+        # Make every demo event use the party-first seat flow. Existing general-admission
+        # bookings are preserved as history; force=True is only used by this local seed.
+        for other in db.query(models.Event).order_by(models.Event.starts_at).all():
+            if other.shows:
+                continue
+            create_reserved_show(
+                db,
+                other,
+                venue_name=other.venue or VENUE_NAME,
+                starts_at=other.starts_at,
+                layout_key="grand-hall",
+                address="",
+                force=True,
+            )
+            print(f"Reserved seating added: {other.name} / {other.venue}")
 
         if db.query(models.User).count() == 0:
             db.add(models.User(name="EventFlow Admin", email="admin@eventflow.dev", password_hash=hash_password("EventFlow2026!"), role="admin"))
