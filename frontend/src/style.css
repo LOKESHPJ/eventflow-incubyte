@@ -1611,3 +1611,25 @@ body {
   .general-stage-card h3 { font-size: 30px; }
 }
 .general-stage-back { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+
+/* Theatre: curved auditorium, light EventFlow theme */
+.seatmap-shell.theatre-shell { background: var(--paper); border-color: var(--line); box-shadow: 0 14px 34px rgba(13,33,25,.05); padding: 8px 14px 12px; }
+.theatre-price-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 8px 4px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; font-size: 8px; font-weight: 800; color: var(--muted); letter-spacing: .04em; }
+.theatre-price-bar span { display: inline-flex; align-items: center; gap: 5px; }
+.theatre-price-bar i { width: 8px; height: 8px; border-radius: 2px; }
+.theatre-shell .seatmap-toolbar button { background: #fbf8f0; border-color: var(--line); color: var(--ink); }
+.theatre-shell .seatmap-toolbar button:hover { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+.theatre-shell .seatmap-toolbar span { color: var(--muted); }
+.theatre-shell .seatmap-canvas { background: radial-gradient(circle at 50% 0, rgba(216,255,106,.18), transparent 55%), #fbf8f0; border: 0; }
+.theatre-shell .seatmap-legend.bms { color: var(--muted); }
+.theatre-shell .legend-seat.available { border-color: var(--forest); background: var(--paper); }
+.theatre-shell .legend-seat.sold { border-color: #d8d0bd; background: #e6e1d6; }
+.theatre-shell .legend-seat.bestseller { border-color: var(--coral); background: #fff3ee; }
+.theatre-shell .legend-seat.selected { border-color: var(--forest); background: var(--lime); }
+.theatre-shell .legend-seat.accessible { border-color: #4a9fd8; background: #eef8ff; }
+.theatre-shell .seat-node rect { transition: opacity .15s, stroke .15s; }
+.theatre-shell .seat-node:hover rect:last-of-type { stroke: var(--forest); }
+.theatre-shell .seat-node:focus-visible rect:last-of-type { stroke: var(--forest); stroke-width: 2; }
+
+.theatre-stage-text { fill: #f7f3e8; font-size: 11px; }
+.theatre-stage-label { fill: #d8ff6a; font-size: 12px; letter-spacing: .4em; }

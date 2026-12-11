@@ -18,6 +18,12 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const bestsellerSet = useMemo(() => new Set(bestseller), [bestseller]);
   const circularLayout = map.layout_key === 'stadium' || map.layout_key === 'comedy';
+  const theatreLayout = map.layout_key === 'theatre';
+  const curvedLayout = circularLayout || theatreLayout;
+  const sectionColorMap = useMemo(
+    () => new Map(map.sections.map((section) => [section.code, section.color])),
+    [map.sections],
+  );
 
   const displaySeats = useMemo<DisplaySeat[]>(() => {
     const rows = new Map<string, Seat[]>();
@@ -30,11 +36,11 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
       row.sort((a, b) => a.seat_number - b.seat_number);
       const aisleAfter = Math.ceil(row.length / 2);
       row.forEach((seat, index) => {
-        positions.set(seat.id, seat.x + (!circularLayout && index >= aisleAfter ? 36 : 0));
+        positions.set(seat.id, seat.x + (!curvedLayout && index >= aisleAfter ? 36 : 0));
       });
     }
     return map.seats.map((seat) => ({ ...seat, displayX: positions.get(seat.id) ?? seat.x }));
-  }, [map.seats, circularLayout]);
+  }, [map.seats, curvedLayout]);
 
   const bounds = useMemo(() => {
     const xs = displaySeats.map((seat) => seat.displayX);
@@ -89,14 +95,13 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
   }, [displaySeats]);
 
   const tierLegend = useMemo(() => {
-    const colorBySection = new Map(map.sections.map((section) => [section.code, section.color]));
     const found = new Map<string, { tier: string; color: string; min: number }>();
     for (const seat of map.seats) {
       const current = found.get(seat.tier);
       if (!current) {
         found.set(seat.tier, {
           tier: seat.tier,
-          color: colorBySection.get(seat.section_code) ?? '#c9c1ee',
+          color: sectionColorMap.get(seat.section_code) ?? '#c9c1ee',
           min: seat.price_cents,
         });
       } else if (seat.price_cents < current.min) {
@@ -104,7 +109,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
       }
     }
     return [...found.values()].sort((a, b) => a.min - b.min);
-  }, [map.seats, map.sections]);
+  }, [map.seats, sectionColorMap]);
 
   const dimmed = (seat: Seat) => tierFilter !== 'all' && seat.tier !== tierFilter;
 
@@ -139,7 +144,15 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
 
           <g transform={zoom === 1 ? undefined : `translate(${centerX} ${centerY}) scale(${zoom}) translate(${-centerX} ${-centerY})`}>
             <g className="stage-group">
-              {map.layout_key === 'stadium' ? (
+              {map.layout_key === 'theatre' ? (
+                <>
+                  <path
+                    d={`M ${seatCenterX - stageWidth / 2} ${stageY + 44} Q ${seatCenterX} ${stageY - 8} ${seatCenterX + stageWidth / 2} ${stageY + 44} L ${seatCenterX + stageWidth / 2} ${stageY + 62} Q ${seatCenterX} ${stageY + 10} ${seatCenterX - stageWidth / 2} ${stageY + 62} Z`}
+                    fill="url(#stage-fill)"
+                  />
+                  <text x={seatCenterX} y={stageY + 58} textAnchor="middle" className="stage-text theatre-stage-label">STAGE</text>
+                </>
+              ) : map.layout_key === 'stadium' ? (
                 <>
                   <ellipse cx={seatCenterX} cy={seatCenterY} rx={92} ry={56} fill="url(#stage-fill)" />
                   <ellipse cx={seatCenterX} cy={seatCenterY} rx={92} ry={56} fill="none" stroke="rgba(216,255,106,.35)" strokeWidth="1.4" strokeDasharray="4 6" />
@@ -179,7 +192,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
               </text>
             ))}
 
-            {rowLabels.map((row) => (
+            {!circularLayout && rowLabels.map((row) => (
               <text key={row.key} x={row.x} y={row.y} textAnchor="middle" className="row-label">{row.label}</text>
             ))}
 

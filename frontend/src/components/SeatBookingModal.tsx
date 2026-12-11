@@ -24,6 +24,7 @@ import type { Booking, BookingDetail, EventItem, Hold, HoldSeat, Recommendation,
 import { request } from '../api';
 import { dateParts, formatDateTime, money } from '../lib/format';
 import { formatCountdown, selectedTotalCents, toggleSeatId } from '../lib/seats';
+import { eventImage } from '../lib/eventMedia';
 import {
   dateKey,
   filterShows,

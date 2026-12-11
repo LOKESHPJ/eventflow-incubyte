@@ -77,7 +77,8 @@ export default function ShowModal({ event, busy, error, onClose, onSubmit }: Pro
           <label className="form-field">
             Layout
             <select value={layoutKey} onChange={(changeEvent) => setLayoutKey(changeEvent.target.value)}>
-              <option value="theatre">Theatre · straight rows</option>
+              <option value="theatre">Theatre · curved auditorium</option>
+              <option value="conference">Conference · straight rows</option>
               <option value="workshop">Workshop · tables</option>
               <option value="stadium">Stadium · circular bowl</option>
               <option value="comedy">Comedy · half circle</option>

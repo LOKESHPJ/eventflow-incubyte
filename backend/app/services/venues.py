@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from .. import models
 from ..timeutils import as_utc
 
-# code, name, tier, colour, x, y, start_x, start_y, rows, seats_per_row, price multiplier
-THEATRE_SECTIONS = [
+# Conference / straight theatre: code, name, tier, colour, x, y, start_x, start_y, rows, seats_per_row, price multiplier
+CONFERENCE_SECTIONS = [
     ("VIP", "VIP", "VIP", "#d8ff6a", 300, 108, 300, 148, 2, 12, 2.333),
     ("PREM-L", "Premium Left", "PREMIUM", "#f3a08b", 60, 210, 80, 246, 3, 8, 1.667),
     ("PREM-R", "Premium Right", "PREMIUM", "#f3a08b", 510, 210, 530, 246, 3, 8, 1.667),
@@ -26,7 +26,8 @@ WORKSHOP_SECTIONS = [
 ]
 
 LAYOUTS = {
-    "theatre": "Theatre · straight rows",
+    "theatre": "Theatre · curved auditorium",
+    "conference": "Conference · straight rows",
     "workshop": "Workshop · tables",
     "stadium": "Stadium · circular bowl",
     "comedy": "Comedy · half circle",
@@ -34,8 +35,20 @@ LAYOUTS = {
 }
 
 PRICE_MULTIPLIERS = {
-    **{code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in THEATRE_SECTIONS},
+    **{code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in CONFERENCE_SECTIONS},
     **{code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in WORKSHOP_SECTIONS},
+    "ORCH-C": 1.8,
+    "ORCH-L": 1.4,
+    "ORCH-R": 1.4,
+    "MEZZ": 1.0,
+    "MEZZ-L": 1.0,
+    "MEZZ-C": 1.0,
+    "MEZZ-R": 1.0,
+    "BALC": 0.8,
+    "BALC-L": 0.8,
+    "BALC-C": 0.8,
+    "BALC-R": 0.8,
+    "ACC": 0.9,
     "LOWER": 2.0,
     "MID": 1.5,
     "UPPER": 1.0,
@@ -175,7 +188,60 @@ def _add_comedy_layout(db: Session, venue: models.Venue) -> None:
     db.flush()
 
 
-def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "theatre") -> models.Venue:
+def _add_theatre_layout(db: Session, venue: models.Venue) -> None:
+    stage_x, stage_y = 400, 100
+    blocks = [
+        # code, name, tier, colour, start x, start y, columns, rows, x gap, y gap, view score
+        ("ORCH-L", "Orchestra left", "PREMIUM", "#b16cff", 170, 190, 5, 6, 24, 24, 0.85),
+        ("ORCH-C", "Orchestra centre", "VIP", "#f25f7a", 310, 190, 10, 6, 24, 24, 1.0),
+        ("ORCH-R", "Orchestra right", "PREMIUM", "#b16cff", 570, 190, 5, 6, 24, 24, 0.85),
+        ("MEZZ-L", "Mezzanine left", "REGULAR", "#4fa3ff", 240, 380, 4, 4, 24, 24, 0.65),
+        ("MEZZ-C", "Mezzanine centre", "REGULAR", "#4fa3ff", 350, 380, 8, 4, 24, 24, 0.7),
+        ("MEZZ-R", "Mezzanine right", "REGULAR", "#4fa3ff", 556, 380, 4, 4, 24, 24, 0.65),
+        ("BALC-L", "Balcony left", "ECONOMY", "#43d17a", 280, 500, 4, 3, 24, 24, 0.45),
+        ("BALC-C", "Balcony centre", "ECONOMY", "#43d17a", 390, 500, 6, 3, 24, 24, 0.5),
+        ("BALC-R", "Balcony right", "ECONOMY", "#43d17a", 548, 500, 4, 3, 24, 24, 0.45),
+    ]
+    for sort_order, (code, name, tier, color, start_x, start_y, columns, rows, x_gap, y_gap, view) in enumerate(blocks):
+        section = models.VenueSection(
+            venue_id=venue.id, code=code, name=name, tier=tier, color=color,
+            sort_order=sort_order, x=stage_x, y=stage_y,
+        )
+        db.add(section)
+        db.flush()
+        for row_index in range(rows):
+            row_label = chr(ord("A") + row_index)
+            for column in range(columns):
+                db.add(models.Seat(
+                    section_id=section.id,
+                    row_label=row_label,
+                    seat_number=column + 1,
+                    x=start_x + column * x_gap,
+                    y=start_y + row_index * y_gap,
+                    kind="seat",
+                    view_score=round(max(0.25, view - row_index * 0.03), 2),
+                ))
+
+    accessible = models.VenueSection(
+        venue_id=venue.id, code="ACC", name="Accessible", tier="ACCESSIBLE",
+        color="#9aa4b2", sort_order=len(blocks), x=stage_x, y=stage_y,
+    )
+    db.add(accessible)
+    db.flush()
+    for index in range(2):
+        db.add(models.Seat(
+            section_id=accessible.id,
+            row_label="W",
+            seat_number=index + 1,
+            x=300 + index * 30,
+            y=160,
+            kind="accessible",
+            view_score=1.0,
+        ))
+    db.flush()
+
+
+def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "conference") -> models.Venue:
     venue = db.scalar(select(models.Venue).where(models.Venue.name == name))
     if venue:
         return venue
@@ -186,14 +252,16 @@ def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "t
 
     if layout_key == "standing":
         return venue
-    if layout_key == "stadium":
+    if layout_key == "theatre":
+        _add_theatre_layout(db, venue)
+    elif layout_key == "stadium":
         _add_stadium_layout(db, venue)
     elif layout_key == "comedy":
         _add_comedy_layout(db, venue)
     elif layout_key == "workshop":
         _add_straight_sections(db, venue, WORKSHOP_SECTIONS)
     else:
-        _add_straight_sections(db, venue, THEATRE_SECTIONS)
+        _add_straight_sections(db, venue, CONFERENCE_SECTIONS)
     return venue
 
 

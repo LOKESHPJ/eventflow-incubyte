@@ -6,7 +6,8 @@ Accounts are preserved. Demo events, shows, seats, holds, bookings and tickets a
 rebuilt so every event opens the party-first booking flow with the right layout:
 
 - Party / Music  -> standing room, no seat map
-- Conference / Theatre / Workshop -> straight rows
+- Conference / Workshop -> straight rows
+- Theatre -> rectangular orchestra, mezzanine and balcony blocks
 - Sports -> circular stadium bowl
 - Comedy -> half-circle
 """
@@ -54,7 +55,7 @@ EVENTS = [
     {
         "code": "CLOUD-2027", "name": "Cloud Native Summit", "venue": "Convention Centre",
         "address": "Bandra Kurla Complex, Mumbai", "category": "Conference", "price": 2500,
-        "layout": "theatre",
+        "layout": "conference",
         "shows": [(2027, 2, 18, 3, 30)],
     },
     {

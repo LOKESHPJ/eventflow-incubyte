@@ -284,7 +284,7 @@ def test_admin_publishes_reserved_show_with_a_full_layout(client):
     payload = {
         "venue_name": "New Grand Hall",
         "address": "42 Test Avenue",
-        "layout_key": "theatre",
+        "layout_key": "conference",
         "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
     }
 
@@ -330,7 +330,7 @@ def test_smart_match_preferences_explain_and_rank_seats(client):
         f"/api/events/{event['id']}/shows",
         json={
             "venue_name": "Smart Hall",
-            "layout_key": "theatre",
+            "layout_key": "conference",
             "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
         },
         headers=auth(admin),
@@ -361,7 +361,8 @@ def test_smart_match_preferences_explain_and_rank_seats(client):
 @pytest.mark.parametrize(
     "layout, expected_seats, expected_tiers",
     [
-        ("theatre", 144, {"VIP", "PREMIUM", "REGULAR", "ACCESSIBLE"}),
+        ("theatre", 228, {"VIP", "PREMIUM", "REGULAR", "ECONOMY", "ACCESSIBLE"}),
+        ("conference", 144, {"VIP", "PREMIUM", "REGULAR", "ACCESSIBLE"}),
         ("workshop", 70, {"VIP", "REGULAR", "ACCESSIBLE"}),
         ("stadium", 196, {"VIP", "PREMIUM", "REGULAR", "ACCESSIBLE"}),
         ("comedy", 66, {"VIP", "PREMIUM", "ACCESSIBLE"}),
@@ -429,4 +430,6 @@ def test_standing_room_has_no_seat_map_and_books_general_admission(client):
     item = next(entry for entry in listed if entry["id"] == event["id"])
     assert item["reserved_seating"] is False
     assert item["seats_available"] == 298
+
+
 
