@@ -83,6 +83,20 @@ export default function App() {
   }, [booting]);
 
   useEffect(() => {
+    const onUnauthorized = () => {
+      setUser(null);
+      setEvents([]);
+      setBookings([]);
+      setApplied(null);
+      setTab('discover');
+      setError('');
+      setMessage('');
+    };
+    window.addEventListener('eventflow:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('eventflow:unauthorized', onUnauthorized);
+  }, []);
+
+  useEffect(() => {
     if (user) void load(applied);
   }, [user, load]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -92,6 +92,10 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/api/auth/login')) {
+      clearSession();
+      window.dispatchEvent(new Event('eventflow:unauthorized'));
+    }
     const detail = (body as { detail?: unknown } | null)?.detail;
     const text = Array.isArray(detail)
       ? detail.map((item) => (item as { msg?: string }).msg ?? 'Invalid value').join(', ')
