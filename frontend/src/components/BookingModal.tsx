@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Minus, Plus, Ticket, X } from 'lucide-react';
+import { Minus, Plus, RefreshCcw, ShieldCheck, Ticket, X } from 'lucide-react';
 import type { EventItem } from '../api';
 import { formatDateTime, money } from '../lib/format';
 
@@ -76,6 +76,11 @@ export default function BookingModal({ event, busy, error, onClose, onConfirm }:
           <span>{tickets} × {money(event.ticket_price)}</span>
           <b>{money(tickets * event.ticket_price)}</b>
         </div>
+
+        <ul className="trust-row">
+          <li><ShieldCheck size={13} /> Instant confirmation</li>
+          <li><RefreshCcw size={13} /> Free cancellation before start</li>
+        </ul>
 
         {error && <p className="notice error">{error}</p>}
 

@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { ArrowRight, CalendarDays, Heart, MapPin, Ticket, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, CalendarPlus, Heart, MapPin, Ticket, X } from 'lucide-react';
 import type { EventItem } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
 import { availabilityLabel, eventBlurb } from '../lib/eventView';
 import { eventImage } from '../lib/eventMedia';
+import { buildIcs, downloadIcs, plusHours } from '../lib/calendar';
 
 type Props = {
   event: EventItem;
@@ -20,6 +21,20 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
   const disabled = soldOut || started;
   const tone = event.id % 4;
   const photo = eventImage(event.category);
+
+  function addToCalendar() {
+    downloadIcs(
+      `eventflow-${event.id}.ics`,
+      buildIcs({
+        title: event.name,
+        start: event.starts_at,
+        end: plusHours(event.starts_at, 2),
+        location: `${event.venue}, ${event.category}`,
+        description: `${event.name} · ${formatDateTime(event.starts_at)} · EventFlow`,
+        uid: `event-${event.id}@eventflow`,
+      }),
+    );
+  }
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -87,6 +102,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
 
           <div className="modal-actions detail-actions">
             <button className="ghost-btn" onClick={onClose}>Close</button>
+            <button className="ghost-btn" onClick={addToCalendar}><CalendarPlus size={15} /> Calendar</button>
             <button
               className={`save-detail${saved ? ' saved' : ''}`}
               onClick={() => onToggleSave(event.id)}

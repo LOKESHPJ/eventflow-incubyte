@@ -6,7 +6,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 
 ![EventFlow — discover, book and manage events](docs/screenshots/social-preview.png)
@@ -22,8 +22,11 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 - **The booking rule is correct under concurrency.** Seats are reserved with one conditional
   `UPDATE ... WHERE seats_available >= :tickets` and a `rowcount` check, so two users cannot take
   the last seat.
-- **The product surface is complete.** A featured pass, quick category filters, sorting, countdowns,
-  saved events, a full detail view and a ticket-stub booking history.
+- **The product surface is complete.** A featured pass, quick category filters, date tabs, sorting,
+  countdowns, saved events, a full detail view and a ticket-stub booking history.
+- **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
+  confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs are
+  in [the market scan](docs/market-analysis.md).
 - **A real bug was found through the UI and fixed with a regression test.** Admin-created events
   shifted time zones (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker; the fix is protected
   by a test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
@@ -39,7 +42,7 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 | If you have… | Look at |
 | --- | --- |
 | 30 seconds | The [screenshots](#screenshots) below |
-| 2 minutes | The feature list and [architecture](docs/architecture.md) |
+| 2 minutes | The feature list, [market scan](docs/market-analysis.md) and [architecture](docs/architecture.md) |
 | 5 minutes | [Assessment compliance](docs/assessment-compliance.md) |
 | 10 minutes | Engineering evidence: [tests](docs/test-report.md), [TDD history](docs/tdd-evidence.md), [AI collaboration](docs/ai-collaboration.md) |
 
@@ -61,7 +64,9 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 | --- | --- |
 | ![Admin](docs/screenshots/05-admin.jpeg) | ![Create event](docs/screenshots/06-create-event.jpeg) |
 
-![Event details, saving and booking](docs/screenshots/07-detail.jpeg)
+| Event details | Booking confirmation |
+| --- | --- |
+| ![Event details with calendar export](docs/screenshots/07-detail.jpeg) | ![Booking confirmation receipt](docs/screenshots/08-confirmation.jpeg) |
 
 ## Stack
 
@@ -82,7 +87,8 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 - Browse all upcoming events; past events are hidden from the list.
 - Search and filter by name, venue, category, price range and date range.
 - Quick category chips, price/date sorting, countdowns and live availability signals.
-- A featured-event pass in the hero and a full event-detail view with booking and saving.
+- A featured-event pass in the hero and a full event-detail view with booking, saving and calendar export.
+- Date tabs (Today / Tomorrow / This weekend / This month) to narrow the calendar quickly.
 - Event cards use local category photography with a dark editorial overlay, so the lineup feels like a real listing rather than placeholders.
 - A photographic category craft above the lineup — tap Live music, Big ideas, Theatre, Sports, Comedy or Workshops to filter the lineup and jump to the events.
 - Save events locally and filter the lineup by **Saved**.
@@ -234,6 +240,7 @@ docs/
   ai-collaboration.md # how AI was used, rejected and verified
   engineering-journal.md # dated build log and next steps
   interview-guide.md # likely questions mapped to evidence
+  market-analysis.md # patterns reviewed and what was adopted
   photo-credits.md   # Unsplash category photography
   test-report.md     # test results and coverage
   test-output.txt    # raw pytest output

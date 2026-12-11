@@ -17,6 +17,7 @@ receipt. Every count was produced by checking out the commit in an isolated work
 | Booking details + UTC | `b0274e3` | 2 failed, 30 passed | `6a26597` | 32 passed | `c9206d5` |
 | Frontend helpers | `89e15b7` | module missing | `45c32eb` | 3 passed | — |
 | Event-view helpers | `cfbed67` | module missing | `d8e171a` | 9 passed | — |
+| Date + calendar helpers | `cf87e06` | module missing | `7e4cc35` | 21 passed | — |
 
 The backend refactors are real behaviour-preserving changes:
 

@@ -40,7 +40,7 @@ This keeps auth policy out of handlers and lets each feature evolve without touc
 
 ## "What did you test, and what did you not?"
 
-Tested: every business rule in the brief, auth and authorization, search filters, ticket validation, overbooking, past events, price snapshots, ownership, double cancellation, cancellation after start, UTC serialization. 32 tests, 99% line coverage, plus 14 frontend helper tests.
+Tested: every business rule in the brief, auth and authorization, search filters, ticket validation, overbooking, past events, price snapshots, ownership, double cancellation, cancellation after start, UTC serialization. 32 tests, 99% line coverage, plus 21 frontend helper tests.
 
 Not tested automatically: real PostgreSQL concurrency, cross-browser visual regressions, load/performance. Those were verified manually or documented as future work. I would rather state the gap than pretend coverage is completeness.
 

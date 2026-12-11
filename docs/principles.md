@@ -154,7 +154,7 @@ from a real reviewer is worth more than self-review.
   sign-in, clear API errors, empty states with a next action.
 - Made it accessible: labelled controls, dialog semantics, Escape-to-close, skip link, focus rings,
   reduced-motion support.
-- Showed the result rather than describing it: seven screenshots in
+- Showed the result rather than describing it: eight screenshots in
   [`screenshots/`](screenshots/).
 
 **Where to look**

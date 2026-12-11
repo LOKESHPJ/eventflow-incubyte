@@ -53,7 +53,7 @@ npm test
 npm run build
 ```
 
-**Result:** 14 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
+**Result:** 21 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
 
 | Area | Tests |
 | --- | --- |
@@ -64,6 +64,8 @@ npm run build
 | Countdowns | whole-day math and human labels (today, tomorrow, days, weeks) |
 | Availability | sold out, selling fast and remaining-seat labels |
 | Featured + saved | earliest-event selection, empty lineup, toggle add/remove, immutability |
+| Date tabs | today, tomorrow, weekend window and current month |
+| Calendar export | iCalendar envelope, UTC timestamps, escaping |
 | Accessibility | verified manually: labelled controls, dialog roles, Escape close, skip link, focus rings |
 
 ## Manual end-to-end verification
@@ -80,6 +82,9 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Create an event in the admin UI, edit its price, add seats and delete it.
 - [x] Confirm event times display correctly in the local timezone (UTC stored, local rendered).
 - [x] Confirm category chips, sorting and countdown labels update the lineup.
+- [x] Confirm date tabs narrow the calendar and “Show all dates” restores it.
 - [x] Confirm event details open, saving toggles, and the Saved filter shows the saved event.
+- [x] Confirm checkout shows trust signals and a confirmation receipt with reference.
+- [x] Confirm the calendar export button produces an `.ics` file.
 - [x] Confirm an expired token returns to the sign-in screen instead of a broken shell.
 - [x] Confirm no browser console errors during these flows.

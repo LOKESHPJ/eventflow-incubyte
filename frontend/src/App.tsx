@@ -19,6 +19,7 @@ import AdminEvents from './components/AdminEvents';
 import BookingModal from './components/BookingModal';
 import EventModal from './components/EventModal';
 import EventDetailModal from './components/EventDetailModal';
+import BookingConfirmationModal from './components/BookingConfirmationModal';
 import SeatsModal from './components/SeatsModal';
 import { toggleSavedIds } from './lib/eventView';
 
@@ -52,6 +53,7 @@ export default function App() {
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
   const [eventModal, setEventModal] = useState<EventItem | 'new' | null>(null);
   const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
+  const [confirmation, setConfirmation] = useState<{ booking: Booking; event: EventItem } | null>(null);
   const [savedIds, setSavedIds] = useState<number[]>(() => {
     try {
       const raw = localStorage.getItem('eventflow_saved');
@@ -103,6 +105,7 @@ export default function App() {
       setError('');
       setMessage('');
       setDetailEvent(null);
+      setConfirmation(null);
     };
     window.addEventListener('eventflow:unauthorized', onUnauthorized);
     return () => window.removeEventListener('eventflow:unauthorized', onUnauthorized);
@@ -142,6 +145,7 @@ export default function App() {
     setMessage('');
     setError('');
     setDetailEvent(null);
+    setConfirmation(null);
   }
 
   function applyFilters(filters: Filters) {
@@ -165,15 +169,17 @@ export default function App() {
 
   async function confirmBooking(tickets: number) {
     if (!bookingEvent) return;
+    const event = bookingEvent;
     setBusy(true);
     setModalError('');
     try {
-      await request(`/api/events/${bookingEvent.id}/book`, {
+      const booking = await request<Booking>(`/api/events/${event.id}/book`, {
         method: 'POST',
         body: JSON.stringify({ tickets }),
       });
-      setMessage(`Booking confirmed for ${bookingEvent.name}. Your plans just got better!`);
+      setConfirmation({ booking, event });
       setBookingEvent(null);
+      setMessage('');
       await load(applied);
     } catch (err) {
       setModalError((err as Error).message);
@@ -409,6 +415,18 @@ export default function App() {
             setModalError('');
             setBookingEvent(detailEvent);
             setDetailEvent(null);
+          }}
+        />
+      )}
+
+      {confirmation && (
+        <BookingConfirmationModal
+          event={confirmation.event}
+          booking={confirmation.booking}
+          onClose={() => setConfirmation(null)}
+          onViewBookings={() => {
+            setConfirmation(null);
+            openTab('bookings');
           }}
         />
       )}

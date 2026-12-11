@@ -3,7 +3,16 @@ import { ArrowRight, CalendarDays, Heart, MapPin, Search, Sparkles, Ticket } fro
 import type { EventItem, Filters } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
 import { availabilityLabel, countdownLabel, featuredEvent, sortEvents, type SortKey } from '../lib/eventView';
+import { matchesDateFilter, type DateFilter } from '../lib/discovery';
 import { eventImage } from '../lib/eventMedia';
+
+const DATE_FILTERS: { key: DateFilter; label: string }[] = [
+  { key: 'all', label: 'All dates' },
+  { key: 'today', label: 'Today' },
+  { key: 'tomorrow', label: 'Tomorrow' },
+  { key: 'weekend', label: 'This weekend' },
+  { key: 'month', label: 'This month' },
+];
 
 const EMPTY_FILTERS: Filters = {
   q: '',
@@ -41,6 +50,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   const [sort, setSort] = useState<SortKey>('soonest');
   const [quickCategory, setQuickCategory] = useState('');
   const [savedOnly, setSavedOnly] = useState(false);
+  const [dateFilter, setDateFilter] = useState<DateFilter>('all');
 
   const update = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
@@ -55,6 +65,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
     setFilters(EMPTY_FILTERS);
     setQuickCategory('');
     setSavedOnly(false);
+    setDateFilter('all');
     setSort('soonest');
     onReset();
   }
@@ -65,7 +76,10 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   }, {});
   const categories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
   const visible = sortEvents(events, sort).filter(
-    (event) => (!quickCategory || event.category === quickCategory) && (!savedOnly || savedIds.includes(event.id)),
+    (event) =>
+      (!quickCategory || event.category === quickCategory) &&
+      (!savedOnly || savedIds.includes(event.id)) &&
+      matchesDateFilter(event.starts_at, dateFilter),
   );
   const featured = featuredEvent(visible);
   const seatsOnSale = visible.reduce((total, event) => total + event.seats_available, 0);
@@ -171,7 +185,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
       <form className="filters" onSubmit={apply}>
         <div className="filters-head">
           <span>Refine the lineup</span>
-          <span className="filters-count">{events.length} result{events.length === 1 ? '' : 's'}</span>
+          <span className="filters-count">{visible.length} result{visible.length === 1 ? '' : 's'}</span>
         </div>
         <label className="filter-field">
           Venue
@@ -218,6 +232,20 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
           <h2>Upcoming events <span>({visible.length})</span></h2>
         </div>
         <span className="section-note">Sorted soonest first · updated live</span>
+      </div>
+
+      <div className="date-tabs" role="group" aria-label="Filter by date">
+        {DATE_FILTERS.map((filter) => (
+          <button
+            key={filter.key}
+            type="button"
+            className={dateFilter === filter.key ? 'active' : ''}
+            onClick={() => setDateFilter(filter.key)}
+            aria-pressed={dateFilter === filter.key}
+          >
+            {filter.label}
+          </button>
+        ))}
       </div>
 
       <div className="quickbar">
@@ -336,17 +364,31 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
       {!loading && visible.length === 0 && (
         <div className="empty">
           <span className="empty-icon">{savedOnly ? <Heart size={26} /> : <Ticket size={26} />}</span>
-          <h3>{savedOnly ? 'No saved events yet' : 'No events found'}</h3>
+          <h3>
+            {savedOnly
+              ? 'No saved events yet'
+              : dateFilter !== 'all'
+                ? 'No events in this date range'
+                : 'No events found'}
+          </h3>
           <p>
             {savedOnly
               ? 'Tap the heart on an event to keep it here for later.'
-              : 'Try another search, or clear the filters to see the full lineup.'}
+              : dateFilter !== 'all'
+                ? 'Try a wider date range or show every date.'
+                : 'Try another search, or clear the filters to see the full lineup.'}
           </p>
           <button
             className="primary"
-            onClick={savedOnly ? () => { setSavedOnly(false); setQuickCategory(''); } : reset}
+            onClick={
+              savedOnly
+                ? () => { setSavedOnly(false); setQuickCategory(''); }
+                : dateFilter !== 'all'
+                  ? () => setDateFilter('all')
+                  : reset
+            }
           >
-            {savedOnly ? 'Browse events' : 'Reset filters'}
+            {savedOnly ? 'Browse events' : dateFilter !== 'all' ? 'Show all dates' : 'Reset filters'}
           </button>
         </div>
       )}

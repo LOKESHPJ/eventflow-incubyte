@@ -88,7 +88,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | --- | --- | --- |
 | TDD - tests before implementation | ✅ | Every feature has a red `test:` commit that fails when checked out, followed by a green `feat:` commit. Auth: 6 failures → 10 passing; events: 8 → 18; search: 2 → 20; booking: 7 → 27; cancellation: 3 → 30; details/UTC: 2 → 32. Verified by `scripts/verify_tdd.py`. |
 | Red-Green-Refactor visibility | ✅ | Red, green and refactor commits are separate. Refactors for email normalization, event lookup and UTC handling follow a green state. |
-| High test coverage, meaningful cases | ✅ | 32 backend tests, 99% line coverage, every brief rule exercised; 14 frontend unit tests with their own red→green pair. |
+| High test coverage, meaningful cases | ✅ | 32 backend tests, 99% line coverage, every brief rule exercised; 21 frontend unit tests with their own red→green pair. |
 | Clean code, meaningful names, comments | ✅ | Small components, typed API client, dependency-based auth, explanatory comments only where logic is non-obvious. |
 | SOLID / separation of concerns | ✅ | Models, schemas, security, dependencies, feature routers and UI components each have one responsibility. |
 | Git with frequent, descriptive commits | ✅ | 20+ logical commits narrating scaffold, red tests, green implementations, refactors, frontend, run scripts, CI and docs. |
@@ -116,7 +116,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | Public repository or Git bundle | ✅ | Local repo with 9+ commits; verified bundle at `C:\Users\acer\Downloads\Lokesh-P-J.bundle` |
 | README: project explanation | ✅ | `README.md` |
 | README: local setup for backend and frontend | ✅ | `README.md` (SQLite and Docker Compose) |
-| README: screenshots | ✅ | `docs/screenshots/` (seven application images plus a social banner, embedded in README) |
+| README: screenshots | ✅ | `docs/screenshots/` (eight application images plus a social banner, embedded in README) |
 | README: mandatory “My AI Usage” | ✅ | `README.md` |
 | Test report | ✅ | `docs/test-report.md` and raw `docs/test-output.txt` |
 | `prompts/` with complete history | ✅ | `prompts/opencode-session-2026-12-10.json`, `prompts/README.md` |
