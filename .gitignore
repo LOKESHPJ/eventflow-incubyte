@@ -10,8 +10,9 @@ dist/
 *.tsbuildinfo
 backend/static/
 
-# Obsidian vault UI state (keep the Markdown notes, ignore local workspace data)
-docs/planning/.obsidian/
+# Obsidian vault UI state (keep the Markdown notes and the graph filter)
+docs/planning/.obsidian/*
+!docs/planning/.obsidian/graph.json
 # Empty nested vault created while choosing the folder in Obsidian
 docs/planning/Eventflow/
 

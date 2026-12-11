@@ -48,6 +48,28 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
   visible focus rings and reduced-motion support.
 - **Operations are part of the product.** `/health`, `/ready`, request IDs, timing logs, security
   headers, CI and a written runbook.
+- **The thinking is visible.** A linked Obsidian vault holds the pre-project spec and test-plan
+  baseline, the six Incubyte principles mapped to evidence, ADRs, traceability and a curated graph map.
+
+### Project blueprint — Obsidian
+
+![Obsidian Graph View of the EventFlow planning vault](docs/screenshots/27-obsidian-graph.png)
+
+The repository includes a self-contained planning vault at [`docs/planning/`](docs/planning/). It is
+plain Markdown with wikilinks, callouts and Mermaid, so it reads on GitHub and opens as an Obsidian
+vault without plugins.
+
+- Open [`docs/planning/`](docs/planning/) as a vault and start at [`Home`](docs/planning/Home.md).
+- Graph View filter: `path:"Map"` — the clean blueprint is
+  [`Map/00 Map`](docs/planning/Map/00%20Map.md).
+- Baseline before coding: [pre-project spec](docs/planning/00a-pre-project-spec.md) and
+  [pre-project test plan](docs/planning/03a-pre-project-test-plan.md).
+- [Six principles](docs/planning/01a-six-principles.md) mapped to requirements, tests and evidence.
+- [Traceability](docs/planning/06-traceability.md) and [ADRs](docs/planning/08-decisions/adr-001-react-router.md)
+  turn the plan into reviewable engineering.
+
+The graph is intentionally curated: Brief → Principles (6) → Spec → Tests → Delivery → Evidence →
+Release. Clear the filter to explore the full vault.
 
 ### 60-second tour
 

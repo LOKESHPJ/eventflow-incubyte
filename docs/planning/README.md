@@ -18,6 +18,19 @@ spec, technical spec, test plan, delivery plan, decisions and traceability in on
 Obsidian will create a local `.obsidian/` settings folder. Its workspace/cache files are ignored by
 Git, so the vault stays clean.
 
+## Clean Graph View
+
+The curated map is [`Map/00 Map.md`](Map/00%20Map.md). The repository tracks
+`.obsidian/graph.json` with the filter:
+
+```text
+path:"Map"
+```
+
+That produces the readable graph shown in the
+[README screenshot](../screenshots/27-obsidian-graph.png): brief, six principles, spec, tests,
+delivery, evidence and release. Clear the filter to explore the full vault.
+
 ## What is inside
 
 | Note | Purpose |

@@ -1,0 +1,22 @@
+{
+  "collapse-filter": false,
+  "search": "path:\"Map\"",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": true,
+  "colorGroups": [],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.5,
+  "repelStrength": 13,
+  "linkStrength": 1,
+  "linkDistance": 240,
+  "scale": 0.6226901587123544,
+  "close": true
+}
