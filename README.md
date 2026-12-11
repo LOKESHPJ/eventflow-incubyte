@@ -98,6 +98,55 @@ All eight demo events are seeded with the right layout, so every event opens the
 size flow. Standing-room events skip the seat map; seated events open their theatre, workshop,
 stadium or comedy map.
 
+## Latest update — reserved seating & venue layouts
+
+**December 2026**
+
+This update adds the complete party-first ticketing flow and makes the seat map follow the room
+instead of forcing every event into one grid.
+
+| Update | What it does |
+| --- | --- |
+| **Party-first flow** | Showtime → how many seats → Smart Match → exact seats → hold → checkout → per-seat ticket |
+| **Smart Match** | Together / Best view / Aisle / Budget / Accessible, each with a plain-language reason |
+| **Seat story** | Section, row, view score, togetherness and a one-tap regroup action |
+| **Standing room** | Dj vibes, Neon Nights Live and Aurora Nights have no seat map; they go straight to general-admission checkout |
+| **Straight rows** | Cloud Native Summit, The Last Act and Ceramics Lab use row-and-aisle maps |
+| **Circular stadium** | Mumbai Derby uses concentric rings around a central field |
+| **Half-circle comedy** | Laugh Riot uses arc rows facing a curved stage |
+| **Server holds** | 10-minute holds, atomic seat updates, idempotent confirmation and one ticket code per seat |
+| **Admin publishing** | Publish reserved or standing shows with the layout and capacity chosen in Manage |
+
+### Verification (11 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Backend tests | **52 passed** |
+| Backend coverage | **93%** |
+| Frontend tests | **30 passed** |
+| Production build | **green** |
+| Layout smoke test | **8/8 events pass** |
+
+```text
+PASS Dj vibes               standing    0 seats  mode=general
+PASS Neon Nights Live       standing    0 seats  mode=general
+PASS Laugh Riot             comedy     66 seats  mode=reserved
+PASS The Last Act           theatre   144 seats  mode=reserved
+PASS Ceramics Lab           workshop   70 seats  mode=reserved
+PASS Cloud Native Summit    theatre   144 seats  mode=reserved
+PASS Aurora Nights          standing    0 seats  mode=general
+PASS Mumbai Derby           stadium   196 seats  mode=reserved
+ALL LAYOUTS PASS
+```
+
+Full test detail: [test report](docs/test-report.md). Product analysis:
+[market scan](docs/market-analysis.md). Layout screenshots:
+[standing](docs/screenshots/15-standing-tickets.jpeg),
+[stadium](docs/screenshots/17-stadium.jpeg),
+[comedy](docs/screenshots/18-comedy.jpeg),
+[workshop](docs/screenshots/19-workshop.jpeg),
+[theatre](docs/screenshots/20-theatre.jpeg).
+
 ## Screenshots
 
 | Sign in | Discover and filter |
