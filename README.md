@@ -1,9 +1,44 @@
 # EventFlow — Event Ticket Booking System
 
-A full-stack event ticket booking platform built for the Incubyte TDD kata. Users can discover
-events, filter them, book tickets and manage their bookings. Admins can create, update and delete
-events and add seats. The backend is test-driven, and the repository includes CI, screenshots and
-a test report.
+![CI](https://github.com/LOKESHPJ/eventflow-incubyte/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
+
+**A production-minded event ticket booking platform built for the Incubyte TDD kata — and built to
+be inspected, not just demoed.**
+
+Most kata submissions stop at CRUD. This one has an atomic seat rule, an executable
+Red → Green → Refactor history, 32 backend tests at 99% coverage, a real admin workspace, accessible
+dialogs, operational endpoints and a candid record of how AI was used.
+
+### Why this stands out
+
+- **The booking rule is correct under concurrency.** Seats are reserved with one conditional
+  `UPDATE ... WHERE seats_available >= :tickets` and a `rowcount` check, so two users cannot take
+  the last seat.
+- **The TDD history is executable.** Every `test:` commit fails when checked out; the next `feat:`
+  commit turns it green. Verified in isolated worktrees, not just claimed in a README.
+- **A real bug was found and fixed test-first.** Admin-created events shifted time zones
+  (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker. The fix is protected by a regression
+  test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
+- **The frontend is not a form dump.** Poster-style event cards, filter deck, ticket-stub bookings,
+  admin metrics, keyboard-accessible dialogs, skip link and reduced-motion support.
+- **Operations are part of the product.** `/health`, `/ready`, request IDs, timing logs, security
+  headers, CI and a written runbook.
+
+### 60-second tour
+
+| If you have… | Look at |
+| --- | --- |
+| 30 seconds | The [screenshots](#screenshots) below |
+| 2 minutes | `git log --oneline` — alternating `test:` / `feat:` / `refactor:` commits |
+| 5 minutes | [Assessment compliance](docs/assessment-compliance.md) and [architecture](docs/architecture.md) |
+| 10 minutes | [How I worked with AI](docs/ai-collaboration.md) and the [interview guide](docs/interview-guide.md) |
 
 Every requirement in the brief is tracked in
 [docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
@@ -158,11 +193,13 @@ in `docker-compose.yml`.
 ```text
 backend/
   app/
-    main.py          # routes and business rules
+    main.py          # app assembly, middleware and router wiring
+    routers/         # operations, auth, events, bookings
     models.py        # SQLAlchemy models
-    schemas.py       # request/response models
+    schemas.py       # request/response models and UTC serialization
     security.py      # hashing and JWTs
     dependencies.py  # current user / admin guards
+    timeutils.py     # shared UTC normalization
     config.py        # environment settings
     database.py      # engine and session
   tests/test_api.py  # API and business-rule tests
@@ -170,12 +207,16 @@ frontend/
   src/
     components/      # Auth, Discover, Bookings, Admin, modals
     lib/format.ts    # currency, dates, cancellation rules
+    lib/eventView.ts # sorting, countdowns and availability labels
     api.ts           # typed API client and session storage
     App.tsx          # shell and state orchestration
 docs/
   screenshots/       # final application screenshots
   architecture.md    # diagrams, decisions and trade-offs
   assessment-compliance.md  # every brief requirement -> evidence
+  ai-collaboration.md # how AI was used, rejected and verified
+  engineering-journal.md # dated build log and next steps
+  interview-guide.md # likely questions mapped to evidence
   test-report.md     # test results and coverage
   test-output.txt    # raw pytest output
 prompts/             # exported AI session history
@@ -263,7 +304,9 @@ serializer made the change trustworthy. I am responsible for understanding and m
 file in this repository.
 
 The complete, unedited OpenCode session export is in
-[`prompts/`](prompts/), along with the original AI-usage note.
+[`prompts/`](prompts/), along with the original AI-usage note. The full story — what AI accelerated,
+what I rejected, and how each change was verified — is in
+[`docs/ai-collaboration.md`](docs/ai-collaboration.md).
 
 ## Submission notes
 

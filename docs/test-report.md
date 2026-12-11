@@ -53,13 +53,16 @@ npm test
 npm run build
 ```
 
-**Result:** 3 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
+**Result:** 9 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
 
 | Area | Tests |
 | --- | --- |
 | Currency | INR formatting |
 | Event state | started/past detection |
 | Cancellation | confirmed + future allowed; cancelled, started and missing start time rejected |
+| Sorting | soonest, price ascending and descending, immutability |
+| Countdowns | whole-day math and human labels (today, tomorrow, days, weeks) |
+| Availability | sold out, selling fast and remaining-seat labels |
 | Accessibility | verified manually: labelled controls, dialog roles, Escape close, skip link, focus rings |
 
 ## Manual end-to-end verification
@@ -75,4 +78,6 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Verify the Cancel button disappears for cancelled bookings and started events.
 - [x] Create an event in the admin UI, edit its price, add seats and delete it.
 - [x] Confirm event times display correctly in the local timezone (UTC stored, local rendered).
+- [x] Confirm category chips, sorting and countdown labels update the lineup.
+- [x] Confirm an expired token returns to the sign-in screen instead of a broken shell.
 - [x] Confirm no browser console errors during these flows.

@@ -58,7 +58,7 @@ Database: `backend/eventflow.db` (SQLite). Delete it to start fresh; tables are 
 
 ## Verification performed
 - Backend: 32 passed, 99% coverage.
-- Frontend: 3 unit tests passed and the production build succeeds.
+- Frontend: 9 unit tests passed and the production build succeeds.
 - Browser end-to-end: normal-user role gating, filters, booking, cancellation, admin create/edit/
   add-seats/delete, timezone display and zero console errors.
 - The TDD history is complete: every feature has a red test commit followed by a green implementation commit, with refactor commits for email normalization, event lookup and UTC handling.

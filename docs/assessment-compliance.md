@@ -88,7 +88,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | --- | --- | --- |
 | TDD - tests before implementation | ✅ | Every feature has a red `test:` commit that fails when checked out, followed by a green `feat:` commit. Auth: 6 failures → 10 passing; events: 8 → 18; search: 2 → 20; booking: 7 → 27; cancellation: 3 → 30; details/UTC: 2 → 32. |
 | Red-Green-Refactor visibility | ✅ | Red, green and refactor commits are separate. Refactors for email normalization, event lookup and UTC handling follow a green state. |
-| High test coverage, meaningful cases | ✅ | 32 backend tests, 99% line coverage, every brief rule exercised; 3 frontend unit tests with their own red→green pair. |
+| High test coverage, meaningful cases | ✅ | 32 backend tests, 99% line coverage, every brief rule exercised; 9 frontend unit tests with their own red→green pair. |
 | Clean code, meaningful names, comments | ✅ | Small components, typed API client, dependency-based auth, explanatory comments only where logic is non-obvious. |
 | SOLID / separation of concerns | ✅ | Models, schemas, security, dependencies, feature routers and UI components each have one responsibility. |
 | Git with frequent, descriptive commits | ✅ | 20+ logical commits narrating scaffold, red tests, green implementations, refactors, frontend, run scripts, CI and docs. |
