@@ -11,6 +11,7 @@ export type EventItem = {
   starts_at: string;
   ticket_price: number;
   seats_available: number;
+  reserved_seating?: boolean;
 };
 
 export type EventInput = Omit<EventItem, 'id'>;
@@ -107,3 +108,108 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 
   return body as T;
 }
+
+export type Show = {
+  id: number;
+  event_id: number;
+  venue_id: number;
+  venue_name: string;
+  venue_address?: string;
+  starts_at: string;
+  doors_at?: string | null;
+  booking_mode: 'reserved' | 'general' | string;
+  capacity: number;
+  status: string;
+  available_seats: number;
+  min_price_cents?: number;
+  max_price_cents?: number;
+};
+
+export type ShowInput = {
+  venue_name: string;
+  address?: string;
+  layout_key: string;
+  starts_at: string;
+  doors_at?: string | null;
+};
+
+export type Seat = {
+  id: number;
+  show_seat_id: number;
+  section_id: number;
+  section_name: string;
+  section_code: string;
+  tier: string;
+  row_label: string;
+  seat_number: number;
+  x: number;
+  y: number;
+  kind: string;
+  view_score: number;
+  price_cents: number;
+  status: 'available' | 'held' | 'booked' | 'unavailable' | string;
+  seat_label: string;
+};
+
+export type SeatMap = {
+  show: Show;
+  sections: { id: number; name: string; code: string; tier: string; color: string; sort_order: number; x: number; y: number }[];
+  seats: Seat[];
+  stage_label: string;
+  hold_minutes: number;
+  max_tickets: number;
+};
+
+export type HoldSeat = {
+  show_seat_id: number;
+  seat_id: number;
+  seat_label: string;
+  section_name: string;
+  tier: string;
+  row_label: string;
+  seat_number: number;
+  price_cents: number;
+};
+
+export type Hold = {
+  id: number;
+  show_id: number;
+  status: string;
+  expires_at: string;
+  total_cents: number;
+  seats: HoldSeat[];
+  booking_id?: number | null;
+};
+
+export type Recommendation = {
+  seat_ids: number[];
+  labels: string[];
+  reason: string;
+  total_cents: number;
+  tier: string;
+  preference?: string;
+};
+
+export type BookingItem = {
+  seat_label: string;
+  price_cents: number;
+  ticket_code: string;
+};
+
+export type BookingDetail = Booking & {
+  reference: string;
+  venue_name?: string | null;
+  show_starts_at?: string | null;
+  items: BookingItem[];
+};
+
+export type TicketInfo = {
+  code: string;
+  status: string;
+  event_name: string;
+  event_starts_at: string;
+  venue_name: string;
+  seat_label?: string | null;
+  booking_id: number;
+  user_name: string;
+};

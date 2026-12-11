@@ -7,10 +7,11 @@ type Props = {
   loading: boolean;
   busy: boolean;
   onCancel: (booking: Booking) => void;
+  onView: (booking: Booking) => void;
   onExplore: () => void;
 };
 
-export default function Bookings({ bookings, loading, busy, onCancel, onExplore }: Props) {
+export default function Bookings({ bookings, loading, busy, onCancel, onView, onExplore }: Props) {
   return (
     <section className="page">
       <div className="section-heading">
@@ -51,6 +52,9 @@ export default function Bookings({ bookings, loading, busy, onCancel, onExplore 
               </div>
               <div className="ticket-actions">
                 <div className="barcode" aria-hidden="true"></div>
+                {booking.status === 'confirmed' && (
+                  <button className="view-ticket-btn" onClick={() => onView(booking)} disabled={busy}>View tickets</button>
+                )}
                 {isCancelable(booking) ? (
                   <button className="cancel-btn" onClick={() => onCancel(booking)} disabled={busy}>Cancel booking</button>
                 ) : booking.status === 'confirmed' ? (

@@ -1,4 +1,4 @@
-﻿import { CalendarDays, MapPin, Pencil, Plus, Trash2, Ticket } from 'lucide-react';
+﻿import { Armchair, CalendarDays, MapPin, Pencil, Plus, Trash2, Ticket } from 'lucide-react';
 import type { EventItem } from '../api';
 import { dateParts, formatDateTime, money } from '../lib/format';
 import { eventImage } from '../lib/eventMedia';
@@ -9,10 +9,11 @@ type Props = {
   onCreate: () => void;
   onEdit: (event: EventItem) => void;
   onAddSeats: (event: EventItem) => void;
+  onReserve: (event: EventItem) => void;
   onDelete: (event: EventItem) => void;
 };
 
-export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSeats, onDelete }: Props) {
+export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSeats, onReserve, onDelete }: Props) {
   const seats = events.reduce((total, event) => total + event.seats_available, 0);
   const average = events.length ? events.reduce((total, event) => total + event.ticket_price, 0) / events.length : 0;
   const categoryStats = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
@@ -67,7 +68,7 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
         </section>
       )}
 
-      {loading && <p className="muted">Loading eventsâ€¦</p>}
+      {loading && <p className="muted">Loading events…</p>}
 
       <div className="admin-list">
         {events.map((event, index) => {
@@ -81,9 +82,10 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
                   {photo && <img className="admin-thumb" src={photo} alt="" loading="eager" />}
                   <b>{event.name}</b>
                   <span className="code">{event.event_code}</span>
+                  {event.reserved_seating && <span className="reserved-badge">Reserved seating</span>}
                 </div>
                 <span><CalendarDays size={13} /> {formatDateTime(event.starts_at)}</span>
-                <span><MapPin size={13} /> {event.venue} Â· {event.category}</span>
+                <span><MapPin size={13} /> {event.venue} · {event.category}</span>
               </div>
               <div className="admin-date">
                 <b>{date.day}</b>
@@ -96,6 +98,9 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
               <div className="admin-actions">
                 <button onClick={() => onEdit(event)}><Pencil size={14} /> Edit</button>
                 <button onClick={() => onAddSeats(event)}><Ticket size={14} /> Seats</button>
+                <button onClick={() => onReserve(event)} disabled={event.reserved_seating} title={event.reserved_seating ? 'Reserved seating is already published' : 'Publish reserved seating'}>
+                  <Armchair size={14} /> {event.reserved_seating ? 'Reserved' : 'Reserve'}
+                </button>
                 <button className="danger" onClick={() => onDelete(event)}><Trash2 size={14} /> Delete</button>
               </div>
             </article>

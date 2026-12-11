@@ -10,6 +10,8 @@ import {
   type EventInput,
   type EventItem,
   type Filters,
+  type Show,
+  type ShowInput,
   type User,
 } from './api';
 import Auth from './components/Auth';
@@ -20,6 +22,9 @@ import BookingModal from './components/BookingModal';
 import EventModal from './components/EventModal';
 import EventDetailModal from './components/EventDetailModal';
 import BookingConfirmationModal from './components/BookingConfirmationModal';
+import BookingDetailModal from './components/BookingDetailModal';
+import SeatBookingModal from './components/SeatBookingModal';
+import ShowModal from './components/ShowModal';
 import SeatsModal from './components/SeatsModal';
 import { toggleSavedIds } from './lib/eventView';
 
@@ -50,6 +55,9 @@ export default function App() {
   const [error, setError] = useState('');
   const [modalError, setModalError] = useState('');
   const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
+  const [seatEvent, setSeatEvent] = useState<EventItem | null>(null);
+  const [viewBookingId, setViewBookingId] = useState<number | null>(null);
+  const [showEvent, setShowEvent] = useState<EventItem | null>(null);
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
   const [eventModal, setEventModal] = useState<EventItem | 'new' | null>(null);
   const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
@@ -106,6 +114,10 @@ export default function App() {
       setMessage('');
       setDetailEvent(null);
       setConfirmation(null);
+      setBookingEvent(null);
+      setSeatEvent(null);
+      setViewBookingId(null);
+      setShowEvent(null);
     };
     window.addEventListener('eventflow:unauthorized', onUnauthorized);
     return () => window.removeEventListener('eventflow:unauthorized', onUnauthorized);
@@ -146,6 +158,10 @@ export default function App() {
     setError('');
     setDetailEvent(null);
     setConfirmation(null);
+    setBookingEvent(null);
+    setSeatEvent(null);
+    setViewBookingId(null);
+    setShowEvent(null);
   }
 
   function applyFilters(filters: Filters) {
@@ -156,6 +172,24 @@ export default function App() {
   function resetFilters() {
     setApplied(null);
     void load(null);
+  }
+
+  async function openBooking(event: EventItem) {
+    setModalError('');
+    setError('');
+    try {
+      const shows = await request<Show[]>(`/api/events/${event.id}/shows`);
+      if (shows.some((show) => show.booking_mode === 'reserved')) {
+        setBookingEvent(null);
+        setDetailEvent(null);
+        setSeatEvent(event);
+      } else {
+        setBookingEvent(event);
+      }
+    } catch {
+      // Fall back to the existing general-admission flow if the seat lookup fails.
+      setBookingEvent(event);
+    }
   }
 
   function openTab(next: Tab) {
@@ -257,6 +291,25 @@ export default function App() {
     }
   }
 
+  async function publishShow(input: ShowInput) {
+    if (!showEvent) return;
+    setBusy(true);
+    setModalError('');
+    try {
+      await request(`/api/events/${showEvent.id}/shows`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      setMessage(`Reserved seating published for ${showEvent.name}.`);
+      setShowEvent(null);
+      await load(null);
+    } catch (err) {
+      setModalError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (booting) {
     return (
       <div className="splash">
@@ -323,10 +376,7 @@ export default function App() {
             loading={loading}
             initialFilters={applied}
             savedIds={savedIds}
-            onBook={(event) => {
-              setModalError('');
-              setBookingEvent(event);
-            }}
+            onBook={(event) => { void openBooking(event); }}
             onApply={applyFilters}
             onReset={resetFilters}
             onToggleSave={toggleSave}
@@ -340,6 +390,7 @@ export default function App() {
             loading={loading}
             busy={busy}
             onCancel={cancelBooking}
+            onView={(booking) => setViewBookingId(booking.id)}
             onExplore={() => openTab('discover')}
           />
         )}
@@ -359,6 +410,10 @@ export default function App() {
             onAddSeats={(event) => {
               setModalError('');
               setSeatsEvent(event);
+            }}
+            onReserve={(event) => {
+              setModalError('');
+              setShowEvent(event);
             }}
             onDelete={deleteEvent}
           />
@@ -394,6 +449,17 @@ export default function App() {
         />
       )}
 
+      {showEvent && (
+        <ShowModal
+          key={showEvent.id}
+          event={showEvent}
+          busy={busy}
+          error={modalError}
+          onClose={() => { setShowEvent(null); setModalError(''); }}
+          onSubmit={publishShow}
+        />
+      )}
+
       {seatsEvent && (
         <SeatsModal
           key={seatsEvent.id}
@@ -413,8 +479,36 @@ export default function App() {
           onClose={() => setDetailEvent(null)}
           onBook={() => {
             setModalError('');
-            setBookingEvent(detailEvent);
             setDetailEvent(null);
+            void openBooking(detailEvent);
+          }}
+        />
+      )}
+
+      {seatEvent && (
+        <SeatBookingModal
+          key={seatEvent.id}
+          event={seatEvent}
+          saved={savedIds.includes(seatEvent.id)}
+          onToggleSave={toggleSave}
+          onClose={() => { setSeatEvent(null); setModalError(''); }}
+          onBooked={() => { void load(applied); }}
+          onViewBookings={() => {
+            setSeatEvent(null);
+            openTab('bookings');
+          }}
+        />
+      )}
+
+      {viewBookingId !== null && (
+        <BookingDetailModal
+          key={viewBookingId}
+          bookingId={viewBookingId}
+          busy={busy}
+          onClose={() => setViewBookingId(null)}
+          onCancel={(booking) => {
+            setViewBookingId(null);
+            void cancelBooking(booking);
           }}
         />
       )}

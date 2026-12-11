@@ -341,6 +341,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                   </button>
                 </div>
                 <p className="venue"><MapPin size={14} />{event.venue}</p>
+                {event.reserved_seating && <span className="reserved-badge card">Reserved seating · pick your seat</span>}
                 <button type="button" className="details-link" onClick={() => onDetails(event)}>
                   View details <ArrowRight size={12} />
                 </button>

@@ -95,7 +95,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
           </div>
 
           <ul className="detail-points">
-            <li><Ticket size={14} /> Seats are released in real time as bookings are confirmed.</li>
+            <li><Ticket size={14} /> {event.reserved_seating ? 'Pick exact seats from an interactive venue map with live availability.' : 'Seats are released in real time as bookings are confirmed.'}</li>
             <li><CalendarDays size={14} /> Cancel from My bookings any time before the event starts.</li>
             <li><Heart size={14} /> Your total is shown before confirming and the price is locked.</li>
           </ul>
@@ -111,7 +111,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
               <Heart size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save event'}
             </button>
             <button className="primary" onClick={onBook} disabled={disabled}>
-              {soldOut ? 'Sold out' : started ? 'Started' : 'Book now'} {!disabled && <ArrowRight size={15} />}
+              {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Book now'} {!disabled && <ArrowRight size={15} />}
             </button>
           </div>
         </div>
