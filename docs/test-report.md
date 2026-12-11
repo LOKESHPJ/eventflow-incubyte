@@ -10,7 +10,7 @@ cd backend
 pytest -v --cov=app --cov-report=term-missing
 ```
 
-**Result:** 32 passed, 1 warning (third-party Starlette deprecation), 9.83s.
+**Result:** 32 passed, 1 warning (third-party Starlette deprecation), 11.48s.
 Raw output: [test-output.txt](test-output.txt).
 
 ### Coverage
@@ -20,17 +20,18 @@ Raw output: [test-output.txt](test-output.txt).
 | app/config.py | 7 | 0 | 100% |
 | app/database.py | 13 | 0 | 100% |
 | app/dependencies.py | 21 | 3 | 86% |
-| app/main.py | 29 | 0 | 100% |
+| app/main.py | 32 | 0 | 100% |
 | app/models.py | 43 | 0 | 100% |
 | app/observability.py | 8 | 0 | 100% |
-| app/routers/auth.py | 29 | 0 | 100% |
-| app/routers/bookings.py | 39 | 0 | 100% |
-| app/routers/events.py | 62 | 0 | 100% |
+| app/routers/auth.py | 31 | 0 | 100% |
+| app/routers/bookings.py | 38 | 0 | 100% |
+| app/routers/events.py | 64 | 1 | 98% |
 | app/routers/operations.py | 18 | 0 | 100% |
-| app/schemas.py | 54 | 1 | 98% |
+| app/schemas.py | 51 | 0 | 100% |
 | app/security.py | 17 | 0 | 100% |
+| app/timeutils.py | 5 | 1 | 80% |
 | app/version.py | 1 | 0 | 100% |
-| **Total** | **341** | **4** | **99%** |
+| **Total** | **349** | **5** | **99%** |
 
 ### What is covered
 
