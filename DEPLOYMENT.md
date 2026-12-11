@@ -29,6 +29,9 @@ The seed rebuilds all demo tables and recreates the demo accounts.
 
 ## 24/7 public deployment — Render
 
+Current free deployment: <https://eventflow-incubyte.onrender.com> (Render Free; it sleeps after
+inactivity, so the first request can take up to a minute).
+
 The repository now includes a single production container:
 
 - React is built in a Node stage.

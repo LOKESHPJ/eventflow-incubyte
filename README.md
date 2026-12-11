@@ -333,6 +333,9 @@ work on refresh.
 The repo includes a single production container and a Render blueprint. FastAPI serves the React
 build and the API from the same origin, so there is no separate static host or CORS setup.
 
+**Live demo:** <https://eventflow-incubyte.onrender.com> — free Render instance; the first request
+after inactivity can take up to a minute.
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/LOKESHPJ/eventflow-incubyte)
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-click steps and environment variables. The first

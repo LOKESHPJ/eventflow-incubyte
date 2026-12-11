@@ -120,7 +120,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | README: mandatory "My AI Usage" | ✅ | `README.md` |
 | Test report | ✅ | `docs/test-report.md` and raw `docs/test-output.txt` |
 | `prompts/` with ChatGPT history | ✅ | `prompts/chatgpt-session.md` (public share link) |
-| Optional live deployment | ⚠️ Prepared, not deployed | Docker image, Render blueprint and first-boot seeding are ready. Deployment needs a Render account; no credentials are available here. |
+| Optional live deployment | ✅ Delivered on the free plan | <https://eventflow-incubyte.onrender.com> — Render Free web service with first-boot seeding. Cold starts can take up to a minute. |
 | Fresh repository | ✅ | First commit is the imported starter; no earlier assessment repository was reused. |
 
 ---
