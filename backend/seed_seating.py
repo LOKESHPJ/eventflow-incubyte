@@ -1,141 +1,139 @@
-﻿"""Seed a reserved-seating venue, a run of shows and demo accounts.
+﻿"""Reset the demo catalogue and seed one venue layout per event category.
 
 Run from backend/:  .venv\\Scripts\\python.exe seed_seating.py
-Idempotent: existing venue, event, shows and seats are reused.
+
+Accounts are preserved. Demo events, shows, seats, holds, bookings and tickets are
+rebuilt so every event opens the party-first booking flow with the right layout:
+
+- Party / Music  -> standing room, no seat map
+- Conference / Theatre / Workshop -> straight rows
+- Sports -> circular stadium bowl
+- Comedy -> half-circle
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from app import models
 from app.database import Base, SessionLocal, engine
 from app.security import hash_password
-from app.services.venues import STANDARD_SECTIONS, create_reserved_show, ensure_venue, price_cents_for
-from app.timeutils import as_utc
+from app.services.venues import create_reserved_show
 
 Base.metadata.create_all(bind=engine)
 
-VENUE_NAME = "Grand Hall"
-VENUE_ADDRESS = "12 Aurora Lane, Mumbai"
-EVENT_CODE = "AURORA-2027"
-EVENT_NAME = "Aurora Nights"
-
-SHOW_SLOTS = [
-    datetime(2027, 3, 20, 13, 5, tzinfo=timezone.utc),
-    datetime(2027, 3, 20, 16, 40, tzinfo=timezone.utc),
-    datetime(2027, 3, 21, 13, 5, tzinfo=timezone.utc),
-    datetime(2027, 3, 21, 16, 40, tzinfo=timezone.utc),
-    datetime(2027, 3, 22, 13, 5, tzinfo=timezone.utc),
-    datetime(2027, 3, 22, 16, 40, tzinfo=timezone.utc),
+EVENTS = [
+    {
+        "code": "DJ-2026", "name": "Dj vibes", "venue": "Calistro",
+        "address": "14 Bandra Lane, Mumbai", "category": "Party", "price": 1200,
+        "layout": "standing", "capacity": 250,
+        "shows": [(2026, 12, 18, 13, 30), (2026, 12, 18, 16, 30)],
+    },
+    {
+        "code": "NEON-2026", "name": "Neon Nights Live", "venue": "Skyline Arena",
+        "address": "88 Marina Drive, Mumbai", "category": "Music", "price": 1499,
+        "layout": "standing", "capacity": 800,
+        "shows": [(2026, 12, 31, 14, 0), (2026, 12, 31, 17, 0)],
+    },
+    {
+        "code": "COMEDY-2027", "name": "Laugh Riot", "venue": "The Laugh Club",
+        "address": "7 Linking Road, Mumbai", "category": "Comedy", "price": 700,
+        "layout": "comedy",
+        "shows": [(2027, 1, 20, 14, 30)],
+    },
+    {
+        "code": "THEATRE-2027", "name": "The Last Act", "venue": "Prithvi Theatre",
+        "address": "20 Janki Kutir, Mumbai", "category": "Theatre", "price": 900,
+        "layout": "theatre",
+        "shows": [(2027, 1, 28, 14, 0)],
+    },
+    {
+        "code": "WORKSHOP-2027", "name": "Ceramics Lab", "venue": "Studio 7",
+        "address": "3 Kala Ghoda, Mumbai", "category": "Workshop", "price": 1800,
+        "layout": "workshop",
+        "shows": [(2027, 2, 2, 5, 30)],
+    },
+    {
+        "code": "CLOUD-2027", "name": "Cloud Native Summit", "venue": "Convention Centre",
+        "address": "Bandra Kurla Complex, Mumbai", "category": "Conference", "price": 2500,
+        "layout": "theatre",
+        "shows": [(2027, 2, 18, 3, 30)],
+    },
+    {
+        "code": "AURORA-2027", "name": "Aurora Nights", "venue": "Grand Hall",
+        "address": "12 Aurora Lane, Mumbai", "category": "Music", "price": 1500,
+        "layout": "standing", "capacity": 500,
+        "shows": [(2027, 3, 20, 13, 5), (2027, 3, 20, 16, 40), (2027, 3, 21, 13, 5)],
+    },
+    {
+        "code": "SPORTS-2027", "name": "Mumbai Derby", "venue": "Wankhede Stadium",
+        "address": "D Road, Churchgate, Mumbai", "category": "Sports", "price": 800,
+        "layout": "stadium",
+        "shows": [(2027, 4, 10, 14, 0)],
+    },
 ]
 
-PRICE_MULTIPLIERS = {code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in STANDARD_SECTIONS}
+
+def _show_time(parts: tuple[int, int, int, int, int]) -> datetime:
+    year, month, day, hour, minute = parts
+    return datetime(year, month, day, hour, minute, tzinfo=timezone.utc)
 
 
 def main():
     db = SessionLocal()
     try:
-        venue = ensure_venue(db, VENUE_NAME, VENUE_ADDRESS)
-        seats = (
-            db.query(models.Seat, models.VenueSection)
-            .join(models.VenueSection, models.VenueSection.id == models.Seat.section_id)
-            .filter(models.VenueSection.venue_id == venue.id)
-            .all()
-        )
-        total_seats = len(seats)
-
-        event = db.query(models.Event).filter_by(event_code=EVENT_CODE).first()
-        if not event:
-            event = models.Event(
-                event_code=EVENT_CODE,
-                name=EVENT_NAME,
-                venue=VENUE_NAME,
-                category="Music",
-                starts_at=SHOW_SLOTS[0],
-                ticket_price=1500.0,
-                seats_available=total_seats,
-            )
-            db.add(event)
-            db.flush()
-        else:
-            event.starts_at = SHOW_SLOTS[0]
-
-        existing_shows = (
-            db.query(models.Show)
-            .filter_by(event_id=event.id, venue_id=venue.id)
-            .order_by(models.Show.starts_at)
-            .all()
-        )
-        if len(existing_shows) == 1 and as_utc(existing_shows[0].starts_at) not in {as_utc(slot) for slot in SHOW_SLOTS}:
-            existing_shows[0].starts_at = SHOW_SLOTS[0]
-            existing_shows[0].doors_at = SHOW_SLOTS[0] - timedelta(hours=1)
-        shows_by_slot = {as_utc(show.starts_at): show for show in existing_shows}
-
-        for start in SHOW_SLOTS:
-            show = shows_by_slot.get(as_utc(start))
-            if show:
-                continue
-            show = models.Show(
-                event_id=event.id,
-                venue_id=venue.id,
-                starts_at=start,
-                doors_at=start - timedelta(hours=1),
-                booking_mode="reserved",
-                capacity=total_seats,
-                status="scheduled",
-            )
-            db.add(show)
-            db.flush()
-            shows_by_slot[as_utc(start)] = show
-            for seat, section in seats:
-                db.add(models.ShowSeat(
-                    show_id=show.id,
-                    seat_id=seat.id,
-                    price_cents=price_cents_for(event.ticket_price, PRICE_MULTIPLIERS.get(section.code, 1.0)),
-                    status="available",
-                ))
-
-        db.flush()
-
-        # Keep tier prices consistent across every show, including the first seed.
-        shows = db.query(models.Show).filter_by(event_id=event.id, venue_id=venue.id).all()
-        for show in shows:
-            for show_seat in show.show_seats:
-                section = show_seat.seat.section
-                show_seat.price_cents = price_cents_for(event.ticket_price, PRICE_MULTIPLIERS.get(section.code, 1.0))
-            show.capacity = total_seats
-
-        confirmed_tickets = sum(
-            booking.tickets
-            for booking in db.query(models.Booking).filter_by(event_id=event.id, status="confirmed").all()
-        )
-        event.seats_available = max(0, total_seats - confirmed_tickets)
-
-        # Make every demo event use the party-first seat flow. Existing general-admission
-        # bookings are preserved as history; force=True is only used by this local seed.
-        for other in db.query(models.Event).order_by(models.Event.starts_at).all():
-            if other.shows:
-                continue
-            create_reserved_show(
-                db,
-                other,
-                venue_name=other.venue or VENUE_NAME,
-                starts_at=other.starts_at,
-                layout_key="grand-hall",
-                address="",
-                force=True,
-            )
-            print(f"Reserved seating added: {other.name} / {other.venue}")
+        # Rebuild the demo catalogue. Users are deliberately kept.
+        for model in (
+            models.Ticket,
+            models.BookingItem,
+            models.Payment,
+            models.SeatHoldItem,
+            models.SeatHold,
+            models.Booking,
+            models.ShowSeat,
+            models.Show,
+            models.Seat,
+            models.VenueSection,
+            models.Venue,
+            models.Event,
+        ):
+            db.query(model).delete()
+        db.commit()
 
         if db.query(models.User).count() == 0:
             db.add(models.User(name="EventFlow Admin", email="admin@eventflow.dev", password_hash=hash_password("EventFlow2026!"), role="admin"))
             db.add(models.User(name="Demo User", email="user@eventflow.dev", password_hash=hash_password("UserFlow2026!"), role="user"))
+            db.commit()
 
-        db.commit()
-        print(f"Venue: {venue.name} ({total_seats} seats)")
-        print(f"Event: {event.name} / {event.event_code}")
-        print(f"Shows: {len(shows)}")
-        for show in sorted(shows, key=lambda item: item.starts_at):
-            print(f"  #{show.id} {show.starts_at.isoformat()} ({show.booking_mode})")
+        for definition in EVENTS:
+            show_times = [_show_time(parts) for parts in definition["shows"]]
+            event = models.Event(
+                event_code=definition["code"],
+                name=definition["name"],
+                venue=definition["venue"],
+                category=definition["category"],
+                starts_at=show_times[0],
+                ticket_price=float(definition["price"]),
+                seats_available=0,
+            )
+            db.add(event)
+            db.flush()
+
+            for starts_at in show_times:
+                create_reserved_show(
+                    db,
+                    event,
+                    venue_name=definition["venue"],
+                    starts_at=starts_at,
+                    layout_key=definition["layout"],
+                    address=definition["address"],
+                    force=True,
+                    capacity=definition.get("capacity"),
+                )
+
+            db.refresh(event)
+            seat_word = "standing" if definition["layout"] == "standing" else f"{event.seats_available} seats"
+            print(f"{event.name:24} {definition['layout']:9} {len(show_times)} show(s) · {seat_word}")
+
+        print()
         print("Admin: admin@eventflow.dev / EventFlow2026!")
         print("User:  user@eventflow.dev / UserFlow2026!")
     finally:

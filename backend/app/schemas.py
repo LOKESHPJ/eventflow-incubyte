@@ -118,8 +118,9 @@ class SeatMapOut(BaseModel):
     sections: list[SectionOut]
     seats: list[SeatOut]
     stage_label: str = "STAGE"
+    layout_key: str = "theatre"
     hold_minutes: int = 10
-    max_tickets: int = 8
+    max_tickets: int = 10
 
 
 class HoldCreate(BaseModel):
@@ -130,8 +131,9 @@ class ShowCreate(BaseModel):
     venue_name: str = Field(min_length=2, max_length=160)
     starts_at: datetime
     doors_at: datetime | None = None
-    layout_key: str = "grand-hall"
+    layout_key: str = "theatre"
     address: str = Field(default="", max_length=255)
+    capacity: int | None = Field(default=None, ge=1, le=100000)
 
 
 class HoldSeatOut(BaseModel):

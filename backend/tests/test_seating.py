@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+﻿from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -284,7 +284,7 @@ def test_admin_publishes_reserved_show_with_a_full_layout(client):
     payload = {
         "venue_name": "New Grand Hall",
         "address": "42 Test Avenue",
-        "layout_key": "grand-hall",
+        "layout_key": "theatre",
         "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
     }
 
@@ -330,7 +330,7 @@ def test_smart_match_preferences_explain_and_rank_seats(client):
         f"/api/events/{event['id']}/shows",
         json={
             "venue_name": "Smart Hall",
-            "layout_key": "grand-hall",
+            "layout_key": "theatre",
             "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
         },
         headers=auth(admin),
@@ -356,3 +356,77 @@ def test_smart_match_preferences_explain_and_rank_seats(client):
     assert all(label.startswith("ACC-W") for label in accessible["labels"])
     assert together["preference"] == "together"
     assert recommend("moon-base").status_code == 400
+
+
+@pytest.mark.parametrize(
+    "layout, expected_seats, expected_tiers",
+    [
+        ("theatre", 144, {"VIP", "PREMIUM", "REGULAR", "ACCESSIBLE"}),
+        ("workshop", 70, {"VIP", "REGULAR", "ACCESSIBLE"}),
+        ("stadium", 196, {"VIP", "PREMIUM", "REGULAR", "ACCESSIBLE"}),
+        ("comedy", 66, {"VIP", "PREMIUM", "ACCESSIBLE"}),
+    ],
+)
+def test_seated_layouts_create_the_expected_map(client, layout, expected_seats, expected_tiers):
+    admin = make_admin(client, f"admin-{layout}@example.com")
+    user = register(client, f"buyer-{layout}@example.com")
+    event = client.post("/api/events", json=event_payload(f"LAYOUT-{layout.upper()}", 0), headers=auth(admin)).json()
+    show = client.post(
+        f"/api/events/{event['id']}/shows",
+        json={
+            "venue_name": f"{layout} venue",
+            "layout_key": layout,
+            "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
+        },
+        headers=auth(admin),
+    )
+    assert show.status_code == 201, show.text
+    body = show.json()
+    assert body["booking_mode"] == "reserved"
+    assert body["capacity"] == expected_seats
+
+    seatmap = client.get(f"/api/shows/{body['id']}/seatmap", headers=auth(user))
+    assert seatmap.status_code == 200
+    payload = seatmap.json()
+    assert payload["layout_key"] == layout
+    assert len(payload["seats"]) == expected_seats
+    assert {seat["tier"] for seat in payload["seats"]} == expected_tiers
+    assert all(seat["seat_label"] for seat in payload["seats"])
+
+
+def test_standing_room_has_no_seat_map_and_books_general_admission(client):
+    admin = make_admin(client, "standing-admin@example.com")
+    user = register(client, "standing-buyer@example.com")
+    event = client.post("/api/events", json=event_payload("STANDING-1", 0), headers=auth(admin)).json()
+    show = client.post(
+        f"/api/events/{event['id']}/shows",
+        json={
+            "venue_name": "Standing Room",
+            "layout_key": "standing",
+            "capacity": 300,
+            "starts_at": (datetime.now(timezone.utc) + timedelta(days=45)).isoformat(),
+        },
+        headers=auth(admin),
+    )
+    assert show.status_code == 201, show.text
+    body = show.json()
+    assert body["booking_mode"] == "general"
+    assert body["capacity"] == 300
+    assert body["available_seats"] == 300
+    assert body["min_price_cents"] == 150000
+
+    seatmap = client.get(f"/api/shows/{body['id']}/seatmap", headers=auth(user))
+    assert seatmap.status_code == 200
+    assert seatmap.json()["layout_key"] == "standing"
+    assert seatmap.json()["seats"] == []
+
+    booked = client.post(f"/api/events/{event['id']}/book", json={"tickets": 2}, headers=auth(user))
+    assert booked.status_code == 201, booked.text
+    with SessionLocal() as db:
+        assert db.get(Event, event["id"]).seats_available == 298
+
+    listed = client.get("/api/events", headers=auth(user)).json()
+    item = next(entry for entry in listed if entry["id"] == event["id"])
+    assert item["reserved_seating"] is False
+    assert item["seats_available"] == 298
+

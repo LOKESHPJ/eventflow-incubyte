@@ -26,6 +26,7 @@ def create_show(event_id: int, payload: schemas.ShowCreate,
         doors_at=payload.doors_at,
         layout_key=payload.layout_key,
         address=payload.address,
+        capacity=payload.capacity,
     )
     return seating._show_out(db, show)
 

@@ -1,6 +1,7 @@
-"""Venue layouts and reserved-show publishing."""
+"""Venue layouts, standing room and reserved-show publishing."""
 
 from datetime import datetime, timedelta, timezone
+from math import cos, pi, radians, sin
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -10,7 +11,7 @@ from .. import models
 from ..timeutils import as_utc
 
 # code, name, tier, colour, x, y, start_x, start_y, rows, seats_per_row, price multiplier
-STANDARD_SECTIONS = [
+THEATRE_SECTIONS = [
     ("VIP", "VIP", "VIP", "#d8ff6a", 300, 108, 300, 148, 2, 12, 2.333),
     ("PREM-L", "Premium Left", "PREMIUM", "#f3a08b", 60, 210, 80, 246, 3, 8, 1.667),
     ("PREM-R", "Premium Right", "PREMIUM", "#f3a08b", 510, 210, 530, 246, 3, 8, 1.667),
@@ -18,9 +19,28 @@ STANDARD_SECTIONS = [
     ("ACC", "Accessible", "ACCESSIBLE", "#8fd3ff", 50, 480, 70, 505, 1, 2, 1.0),
 ]
 
+WORKSHOP_SECTIONS = [
+    ("FRONT", "Front tables", "VIP", "#d8ff6a", 300, 120, 220, 158, 2, 10, 1.5),
+    ("BACK", "Back tables", "REGULAR", "#c9c1ee", 300, 250, 200, 288, 4, 12, 1.0),
+    ("ACC", "Accessible", "ACCESSIBLE", "#8fd3ff", 80, 430, 90, 458, 1, 2, 1.0),
+]
+
 LAYOUTS = {
-    "grand-hall": "Grand Hall",
-    "studio": "Studio",
+    "theatre": "Theatre · straight rows",
+    "workshop": "Workshop · tables",
+    "stadium": "Stadium · circular bowl",
+    "comedy": "Comedy · half circle",
+    "standing": "Standing room · no seats",
+}
+
+PRICE_MULTIPLIERS = {
+    **{code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in THEATRE_SECTIONS},
+    **{code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in WORKSHOP_SECTIONS},
+    "LOWER": 2.0,
+    "MID": 1.5,
+    "UPPER": 1.0,
+    "STALLS": 2.0,
+    "CIRCLE": 1.4,
 }
 
 
@@ -28,20 +48,12 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "grand-hall") -> models.Venue:
-    venue = db.scalar(select(models.Venue).where(models.Venue.name == name))
-    if venue:
-        return venue
-
-    venue = models.Venue(name=name, address=address, layout_key=layout_key)
-    db.add(venue)
-    db.flush()
-
-    for sort_order, (code, section_name, tier, color, x, y, start_x, start_y, rows, per_row, _) in enumerate(STANDARD_SECTIONS):
+def _add_straight_sections(db: Session, venue: models.Venue, definitions: list[tuple]) -> None:
+    for sort_order, (code, name, tier, color, x, y, start_x, start_y, rows, per_row, _) in enumerate(definitions):
         section = models.VenueSection(
             venue_id=venue.id,
             code=code,
-            name=section_name,
+            name=name,
             tier=tier,
             color=color,
             sort_order=sort_order,
@@ -64,6 +76,124 @@ def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "g
                     view_score=view_score,
                 ))
     db.flush()
+
+
+def _add_stadium_layout(db: Session, venue: models.Venue) -> None:
+    center_x, center_y = 400, 300
+    rings = [
+        ("LOWER", "Lower bowl", "VIP", "#d8ff6a", 118, 24, 1.0),
+        ("MID", "Mid bowl", "PREMIUM", "#f3a08b", 174, 32, 0.8),
+        ("UPPER", "Upper bowl", "REGULAR", "#c9c1ee", 230, 40, 0.6),
+    ]
+    for sort_order, (code, name, tier, color, radius, count, view) in enumerate(rings):
+        section = models.VenueSection(
+            venue_id=venue.id, code=code, name=name, tier=tier, color=color,
+            sort_order=sort_order, x=center_x, y=center_y,
+        )
+        db.add(section)
+        db.flush()
+        for row_index in range(2):
+            row_label = chr(ord("A") + row_index)
+            ring_radius = radius + row_index * 28
+            for index in range(count):
+                theta = (2 * pi * index / count) - (pi / 2)
+                db.add(models.Seat(
+                    section_id=section.id,
+                    row_label=row_label,
+                    seat_number=index + 1,
+                    x=round(center_x + ring_radius * cos(theta)),
+                    y=round(center_y + ring_radius * sin(theta)),
+                    kind="seat",
+                    view_score=round(max(0.2, view - row_index * 0.08), 2),
+                ))
+
+    section = models.VenueSection(
+        venue_id=venue.id, code="ACC", name="Accessible", tier="ACCESSIBLE",
+        color="#8fd3ff", sort_order=len(rings), x=center_x, y=center_y,
+    )
+    db.add(section)
+    db.flush()
+    for index in range(4):
+        theta = (pi / 2) + (index - 1.5) * 0.2
+        db.add(models.Seat(
+            section_id=section.id,
+            row_label="W",
+            seat_number=index + 1,
+            x=round(center_x + 86 * cos(theta)),
+            y=round(center_y + 86 * sin(theta)),
+            kind="accessible",
+            view_score=1.0,
+        ))
+    db.flush()
+
+
+def _add_comedy_layout(db: Session, venue: models.Venue) -> None:
+    stage_x, stage_y = 400, 90
+    rings = [
+        ("STALLS", "Stalls", "VIP", "#d8ff6a", 140, 14, 1.0),
+        ("CIRCLE", "Circle", "PREMIUM", "#f3a08b", 204, 18, 0.8),
+    ]
+    for sort_order, (code, name, tier, color, radius, count, view) in enumerate(rings):
+        section = models.VenueSection(
+            venue_id=venue.id, code=code, name=name, tier=tier, color=color,
+            sort_order=sort_order, x=stage_x, y=stage_y,
+        )
+        db.add(section)
+        db.flush()
+        for row_index in range(2):
+            row_label = chr(ord("A") + row_index)
+            ring_radius = radius + row_index * 28
+            for index in range(count):
+                theta = radians(20 + (140 * index / max(1, count - 1)))
+                db.add(models.Seat(
+                    section_id=section.id,
+                    row_label=row_label,
+                    seat_number=index + 1,
+                    x=round(stage_x + ring_radius * cos(theta)),
+                    y=round(stage_y + ring_radius * sin(theta)),
+                    kind="seat",
+                    view_score=round(max(0.25, view - row_index * 0.08), 2),
+                ))
+
+    section = models.VenueSection(
+        venue_id=venue.id, code="ACC", name="Accessible", tier="ACCESSIBLE",
+        color="#8fd3ff", sort_order=len(rings), x=stage_x, y=stage_y,
+    )
+    db.add(section)
+    db.flush()
+    for index in range(2):
+        theta = radians(78 + index * 24)
+        db.add(models.Seat(
+            section_id=section.id,
+            row_label="W",
+            seat_number=index + 1,
+            x=round(stage_x + 112 * cos(theta)),
+            y=round(stage_y + 112 * sin(theta)),
+            kind="accessible",
+            view_score=1.0,
+        ))
+    db.flush()
+
+
+def ensure_venue(db: Session, name: str, address: str = "", layout_key: str = "theatre") -> models.Venue:
+    venue = db.scalar(select(models.Venue).where(models.Venue.name == name))
+    if venue:
+        return venue
+
+    venue = models.Venue(name=name, address=address, layout_key=layout_key)
+    db.add(venue)
+    db.flush()
+
+    if layout_key == "standing":
+        return venue
+    if layout_key == "stadium":
+        _add_stadium_layout(db, venue)
+    elif layout_key == "comedy":
+        _add_comedy_layout(db, venue)
+    elif layout_key == "workshop":
+        _add_straight_sections(db, venue, WORKSHOP_SECTIONS)
+    else:
+        _add_straight_sections(db, venue, THEATRE_SECTIONS)
     return venue
 
 
@@ -79,9 +209,10 @@ def create_reserved_show(
     venue_name: str,
     starts_at: datetime,
     doors_at: datetime | None = None,
-    layout_key: str = "grand-hall",
+    layout_key: str = "theatre",
     address: str = "",
     force: bool = False,
+    capacity: int | None = None,
 ) -> models.Show:
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -95,6 +226,25 @@ def create_reserved_show(
         raise HTTPException(status_code=409, detail="This event already has booking history and cannot switch to reserved seating")
 
     venue = ensure_venue(db, venue_name.strip(), address.strip(), layout_key)
+
+    if layout_key == "standing":
+        standing_capacity = capacity or 400
+        show = models.Show(
+            event_id=event.id,
+            venue_id=venue.id,
+            starts_at=starts_at,
+            doors_at=doors_at or (starts_at - timedelta(hours=1)),
+            booking_mode="general",
+            capacity=standing_capacity,
+            status="scheduled",
+        )
+        db.add(show)
+        db.flush()
+        event.seats_available = standing_capacity
+        db.commit()
+        db.refresh(show)
+        return show
+
     seats = db.execute(
         select(models.Seat, models.VenueSection)
         .join(models.VenueSection, models.VenueSection.id == models.Seat.section_id)
@@ -104,7 +254,6 @@ def create_reserved_show(
     if not seats:
         raise HTTPException(status_code=400, detail="This venue has no seats")
 
-    multipliers = {code: multiplier for code, _, _, _, _, _, _, _, _, _, multiplier in STANDARD_SECTIONS}
     show = models.Show(
         event_id=event.id,
         venue_id=venue.id,
@@ -121,7 +270,7 @@ def create_reserved_show(
         db.add(models.ShowSeat(
             show_id=show.id,
             seat_id=seat.id,
-            price_cents=price_cents_for(event.ticket_price, multipliers.get(section.code, 1.0)),
+            price_cents=price_cents_for(event.ticket_price, PRICE_MULTIPLIERS.get(section.code, 1.0)),
             status="available",
         ))
 

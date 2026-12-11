@@ -33,6 +33,8 @@ def _show_out(db: Session, show: models.Show) -> dict:
         select(func.min(models.ShowSeat.price_cents), func.max(models.ShowSeat.price_cents))
         .where(models.ShowSeat.show_id == show.id)
     ).one()
+    general = show.booking_mode == "general"
+    fallback_price = int(round(show.event.ticket_price * 100)) if general and show.event else 0
     return {
         "id": show.id,
         "event_id": show.event_id,
@@ -44,9 +46,9 @@ def _show_out(db: Session, show: models.Show) -> dict:
         "booking_mode": show.booking_mode,
         "capacity": show.capacity,
         "status": show.status,
-        "available_seats": _available_count(db, show.id),
-        "min_price_cents": price_range[0] or 0,
-        "max_price_cents": price_range[1] or 0,
+        "available_seats": show.event.seats_available if general and show.event else _available_count(db, show.id),
+        "min_price_cents": price_range[0] or fallback_price,
+        "max_price_cents": price_range[1] or fallback_price,
     }
 
 
@@ -132,7 +134,10 @@ def get_seatmap(db: Session, show_id: int) -> dict:
         "show": _show_out(db, show),
         "sections": sections,
         "seats": seats,
-        "stage_label": "STAGE",
+        "stage_label": {"stadium": "FIELD", "workshop": "WORKSHOP", "comedy": "STAGE"}.get(
+            show.venue.layout_key if show.venue else "theatre", "STAGE"
+        ),
+        "layout_key": show.venue.layout_key if show.venue else "theatre",
         "hold_minutes": HOLD_MINUTES,
         "max_tickets": MAX_TICKETS_PER_HOLD,
     }
