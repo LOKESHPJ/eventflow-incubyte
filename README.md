@@ -8,11 +8,12 @@
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
+![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
-![EventFlow — discover, book and manage events](docs/screenshots/social-preview.png)
+![EventFlow — event ticket booking with an executable TDD history](docs/screenshots/social-preview.png)
 
-**A production-minded event ticketing product with an editorial interface, atomic seat reservation
-and a complete admin workspace.**
+**A production-minded event ticketing product built for the Incubyte TDD kata — and built to be
+inspected, not just demoed.**
 
 Discover live events, filter the lineup, save what you like, book in a dialog and manage the
 calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
@@ -22,6 +23,9 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 - **The booking rule is correct under concurrency.** Seats are reserved with one conditional
   `UPDATE ... WHERE seats_available >= :tickets` and a `rowcount` check, so two users cannot take
   the last seat.
+- **The TDD history is executable.** Every `test:` commit fails when checked out; the next `feat:`
+  commit turns it green. 12/12 backend states are verified in isolated worktrees, and the same
+  pattern covers the frontend helpers.
 - **The product surface is complete.** A featured pass, quick category filters, date tabs, sorting,
   countdowns, saved events, a full detail view and a ticket-stub booking history.
 - **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
@@ -42,9 +46,33 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 | If you have… | Look at |
 | --- | --- |
 | 30 seconds | The [screenshots](#screenshots) below |
-| 2 minutes | The feature list, [market scan](docs/market-analysis.md) and [architecture](docs/architecture.md) |
-| 5 minutes | [Assessment compliance](docs/assessment-compliance.md) |
-| 10 minutes | Engineering evidence: [tests](docs/test-report.md), [TDD history](docs/tdd-evidence.md), [AI collaboration](docs/ai-collaboration.md) |
+| 2 minutes | `git log --oneline` — alternating `test:` / `feat:` / `refactor:` commits |
+| 5 minutes | [Market scan](docs/market-analysis.md) and [architecture](docs/architecture.md) |
+| 10 minutes | [Assessment compliance](docs/assessment-compliance.md) |
+| 15 minutes | Engineering evidence: [tests](docs/test-report.md), [TDD history](docs/tdd-evidence.md), [AI collaboration](docs/ai-collaboration.md) |
+
+<details>
+<summary><strong>See the red → green receipt (12 verified backend states)</strong></summary>
+
+| Slice | Red commit | Red result | Green commit | Green result |
+| --- | --- | --- | --- | --- |
+| Authentication | `99fcac9` | 6 failed | `f2c4f6f` | 10 passed |
+| Event management | `710ad07` | 8 failed | `8080e24` | 18 passed |
+| Search | `92d358b` | 2 failed | `3e777d6` | 20 passed |
+| Booking | `8d87706` | 7 failed | `2d1427f` | 27 passed |
+| Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
+| Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
+
+Frontend helpers follow the same red → green pattern and end at 21 passing tests.
+
+```bash
+backend\.venv\Scripts\python.exe scripts\verify_tdd.py
+# 12/12 backend commit states matched the documented history
+```
+
+Full table and manual commands: [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
+
+</details>
 
 Every requirement in the brief is tracked in
 [docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
