@@ -10,6 +10,7 @@ from .observability import logger
 from .routers import operations
 from .routers import auth
 from .routers import events
+from .routers import bookings
 from .version import __version__
 
 Base.metadata.create_all(bind=engine)
@@ -54,3 +55,4 @@ async def request_context(request: Request, call_next):
 app.include_router(operations.router)
 app.include_router(auth.router)
 app.include_router(events.router)
+app.include_router(bookings.router)
