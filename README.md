@@ -83,6 +83,7 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 - Search and filter by name, venue, category, price range and date range.
 - Quick category chips, price/date sorting, countdowns and live availability signals.
 - A featured-event pass in the hero and a full event-detail view with booking and saving.
+- A photographic category craft above the lineup, with live music, ideas, theatre, sports, comedy and workshops.
 - Save events locally and filter the lineup by **Saved**.
 - Admins can create, update and delete events and add seats.
 - Event codes are unique; duplicates are rejected with a clear `409` error.
@@ -232,6 +233,7 @@ docs/
   ai-collaboration.md # how AI was used, rejected and verified
   engineering-journal.md # dated build log and next steps
   interview-guide.md # likely questions mapped to evidence
+  photo-credits.md   # Unsplash category photography
   test-report.md     # test results and coverage
   test-output.txt    # raw pytest output
 scripts/

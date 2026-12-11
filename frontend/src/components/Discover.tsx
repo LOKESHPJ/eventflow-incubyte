@@ -14,7 +14,14 @@ const EMPTY_FILTERS: Filters = {
   end: '',
 };
 
-const TICKER = ['LIVE MUSIC', 'BIG IDEAS', 'THEATRE', 'SPORTS', 'WORKSHOPS', 'COMEDY'];
+const CATEGORY_CARDS = [
+  { name: 'Live music', image: '/categories/live-music.jpg' },
+  { name: 'Big ideas', image: '/categories/big-ideas.jpg' },
+  { name: 'Theatre', image: '/categories/theatre.jpg' },
+  { name: 'Sports', image: '/categories/sports.jpg' },
+  { name: 'Comedy', image: '/categories/comedy.jpg' },
+  { name: 'Workshops', image: '/categories/workshops.jpg' },
+];
 
 type Props = {
   events: EventItem[];
@@ -123,10 +130,18 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
         </div>
       </section>
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[...TICKER, ...TICKER].map((word, index) => (
-            <span key={`${word}-${index}`}>{word}<i>✳</i></span>
+      <div className="category-marquee" aria-hidden="true">
+        <div className="category-track">
+          {[0, 1].map((group) => (
+            <div className="category-group" key={group}>
+              {CATEGORY_CARDS.map((category, index) => (
+                <figure className="category-card" key={`${group}-${category.name}`}>
+                  <img src={category.image} alt="" loading="eager" />
+                  <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
+                  <figcaption>{category.name}</figcaption>
+                </figure>
+              ))}
+            </div>
           ))}
         </div>
       </div>
