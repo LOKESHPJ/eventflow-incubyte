@@ -7,12 +7,9 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..dependencies import current_user
+from ..timeutils import as_utc
 
 router = APIRouter(prefix="/api", tags=["Bookings"])
-
-
-def as_utc(value: datetime) -> datetime:
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
 @router.post("/events/{event_id}/book", response_model=schemas.BookingOut, status_code=201)

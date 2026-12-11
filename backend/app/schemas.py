@@ -1,10 +1,7 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_serializer
 
-def as_utc(value: datetime | None) -> datetime | None:
-    if value is None:
-        return None
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+from .timeutils import as_utc
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
