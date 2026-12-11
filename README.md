@@ -6,7 +6,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 ![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
@@ -20,22 +20,25 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 
 ### Why this stands out
 
-- **The booking rule is correct under concurrency.** Seats are reserved with one conditional
-  `UPDATE ... WHERE seats_available >= :tickets` and a `rowcount` check, so two users cannot take
-  the last seat.
+- **The booking rule is correct under concurrency.** General admission uses one conditional
+  `UPDATE ... WHERE seats_available >= :tickets`; reserved seating uses an atomic seat hold,
+  a one-time hold claim and `409` conflict responses, so two people cannot take the same seat.
 - **The TDD history is executable.** Every `test:` commit fails when checked out; the next `feat:`
   commit turns it green. 12/12 backend states are verified in isolated worktrees, and the same
   pattern covers the frontend helpers.
 - **The product surface is complete.** A featured pass, quick category filters, date tabs, sorting,
-  countdowns, saved events, a full detail view and a ticket-stub booking history.
+  countdowns, saved events, a full detail view, reserved seating and a ticket-stub booking history.
+- **Reserved seating is party-first, not clone-first.** Pick a showtime, choose the party size,
+  then let Smart Match rank seats by Together, Best view, Aisle, Budget or Accessible — every pick
+  comes with a plain-language reason and a seat story.
 - **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
-  confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs are
-  in [the market scan](docs/market-analysis.md).
+  confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs and
+  the reserved-seating comparison are in [the market scan](docs/market-analysis.md).
 - **A real bug was found through the UI and fixed with a regression test.** Admin-created events
   shifted time zones (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker; the fix is protected
   by a test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
-- **The admin workspace is real.** Create, edit and delete events, add seats, and see capacity,
-  category mix and average price at a glance.
+- **The admin workspace is real.** Create, edit and delete events, add seats, publish a reserved
+  show with a full venue map, and see capacity, category mix and average price at a glance.
 - **Accessible and responsive.** Keyboard-dismissable dialogs, labelled controls, a skip link,
   visible focus rings and reduced-motion support.
 - **Operations are part of the product.** `/health`, `/ready`, request IDs, timing logs, security
@@ -63,7 +66,7 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 | Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
 | Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
 
-Frontend helpers follow the same red → green pattern and end at 21 passing tests.
+Frontend helpers follow the same red → green pattern and end at 30 passing tests.
 
 ```bash
 backend\.venv\Scripts\python.exe scripts\verify_tdd.py
@@ -96,12 +99,24 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 | --- | --- |
 | ![Event details with calendar export](docs/screenshots/07-detail.jpeg) | ![Booking confirmation receipt](docs/screenshots/08-confirmation.jpeg) |
 
+| Showtimes and filters | Party size first |
+| --- | --- |
+| ![Reserved showtimes with date strip and filters](docs/screenshots/09-showtimes.jpeg) | ![How many seats party picker with Smart Match](docs/screenshots/10-party-size.jpeg) |
+
+| Interactive seat map | Seat story and Smart Match |
+| --- | --- |
+| ![Interactive seat map with tiers and seat states](docs/screenshots/11-seat-map.jpeg) | ![Seat story with view score and togetherness](docs/screenshots/12-seat-story.jpeg) |
+
+| Reserved booking confirmation | Per-seat tickets |
+| --- | --- |
+| ![Reserved booking confirmation](docs/screenshots/13-confirmation.jpeg) | ![Booking details with one ticket code per seat](docs/screenshots/14-tickets.jpeg) |
+
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
 - **Database:** PostgreSQL (Docker Compose) or SQLite (local quick start)
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, lucide-react
-- **Tests:** pytest + FastAPI TestClient (99% backend coverage), Vitest
+- **Tests:** pytest + FastAPI TestClient, Vitest, React Testing Library
 - **DevOps:** Docker Compose, GitHub Actions
 
 ## Features
@@ -123,6 +138,18 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 - Admins can create, update and delete events and add seats.
 - Event codes are unique; duplicates are rejected with a clear `409` error.
 - Deleting an event with booking history is blocked to preserve records.
+
+### Reserved seating
+- Pick a date and venue showtime, then choose the party size **before** the seat map.
+- Interactive map with sections, row letters, aisle-split blocks, tier prices, accessible seats and
+  Available / Sold / Smart pick / Selected states.
+- Smart Match ranks consecutive groups by **Together**, **Best view**, **Aisle**, **Budget** or
+  **Accessible**, and explains the recommendation.
+- Seat story shows the section, row, view score and whether the group is side by side.
+- Server-enforced 10-minute holds with a visible countdown, release, expiry and idempotent
+  confirmation.
+- One unique ticket code per seat, with owner-only booking details and ticket lookup.
+- Admins can publish a reserved show with a complete venue map from the Manage tab.
 
 ### Bookings
 - Book a whole number of tickets (`>= 1`) without exceeding available seats.
