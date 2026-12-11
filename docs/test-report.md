@@ -53,7 +53,7 @@ npm test
 npm run build
 ```
 
-**Result:** 9 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
+**Result:** 14 tests passed. `tsc -b && vite build` succeeds and emits the production bundle.
 
 | Area | Tests |
 | --- | --- |
@@ -63,6 +63,7 @@ npm run build
 | Sorting | soonest, price ascending and descending, immutability |
 | Countdowns | whole-day math and human labels (today, tomorrow, days, weeks) |
 | Availability | sold out, selling fast and remaining-seat labels |
+| Featured + saved | earliest-event selection, empty lineup, toggle add/remove, immutability |
 | Accessibility | verified manually: labelled controls, dialog roles, Escape close, skip link, focus rings |
 
 ## Manual end-to-end verification
@@ -79,5 +80,6 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Create an event in the admin UI, edit its price, add seats and delete it.
 - [x] Confirm event times display correctly in the local timezone (UTC stored, local rendered).
 - [x] Confirm category chips, sorting and countdown labels update the lineup.
+- [x] Confirm event details open, saving toggles, and the Saved filter shows the saved event.
 - [x] Confirm an expired token returns to the sign-in screen instead of a broken shell.
 - [x] Confirm no browser console errors during these flows.

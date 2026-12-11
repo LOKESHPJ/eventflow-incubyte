@@ -6,9 +6,11 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 ![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
+
+![EventFlow — event ticket booking with an executable TDD history](docs/screenshots/social-preview.png)
 
 **A production-minded event ticket booking platform built for the Incubyte TDD kata — and built to
 be inspected, not just demoed.**
@@ -82,6 +84,8 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 | --- | --- |
 | ![Admin](docs/screenshots/05-admin.jpeg) | ![Create event](docs/screenshots/06-create-event.jpeg) |
 
+![Event details, saving and booking](docs/screenshots/07-detail.jpeg)
+
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
@@ -100,6 +104,9 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 ### Events
 - Browse all upcoming events; past events are hidden from the list.
 - Search and filter by name, venue, category, price range and date range.
+- Quick category chips, price/date sorting, countdowns and live availability signals.
+- A featured-event pass in the hero and a full event-detail view with booking and saving.
+- Save events locally and filter the lineup by **Saved**.
 - Admins can create, update and delete events and add seats.
 - Event codes are unique; duplicates are rejected with a clear `409` error.
 - Deleting an event with booking history is blocked to preserve records.
