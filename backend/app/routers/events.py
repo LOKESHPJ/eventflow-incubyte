@@ -25,6 +25,24 @@ def list_events(db: Session = Depends(get_db), user: models.User = Depends(curre
     return list(db.scalars(select(models.Event).where(models.Event.starts_at > now).order_by(models.Event.starts_at)))
 
 
+@router.get("/search", response_model=list[schemas.EventOut])
+def search_events(q: str | None = None, venue: str | None = None, category: str | None = None,
+                  min_price: float | None = Query(default=None, ge=0), max_price: float | None = Query(default=None, ge=0),
+                  start: datetime | None = None, end: datetime | None = None,
+                  db: Session = Depends(get_db), user: models.User = Depends(current_user)):
+    stmt = select(models.Event).where(models.Event.starts_at > datetime.now(timezone.utc))
+    if q: stmt = stmt.where(models.Event.name.ilike(f"%{q}%"))
+    if venue: stmt = stmt.where(models.Event.venue.ilike(f"%{venue}%"))
+    if category: stmt = stmt.where(models.Event.category.ilike(f"%{category}%"))
+    if min_price is not None: stmt = stmt.where(models.Event.ticket_price >= min_price)
+    if max_price is not None: stmt = stmt.where(models.Event.ticket_price <= max_price)
+    if start: stmt = stmt.where(models.Event.starts_at >= start)
+    if end: stmt = stmt.where(models.Event.starts_at <= end)
+    return list(db.scalars(stmt.order_by(models.Event.starts_at)))
+
+
+
+
 @router.post("", response_model=schemas.EventOut, status_code=201)
 def create_event(payload: schemas.EventInput, db: Session = Depends(get_db), admin: models.User = Depends(admin_user)):
     event = models.Event(**payload.model_dump())
