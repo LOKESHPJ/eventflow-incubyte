@@ -8,6 +8,7 @@ from .config import CORS_ORIGINS
 from .database import Base, engine
 from .observability import logger
 from .routers import operations
+from .routers import auth
 from .version import __version__
 
 Base.metadata.create_all(bind=engine)
@@ -50,3 +51,4 @@ async def request_context(request: Request, call_next):
 
 
 app.include_router(operations.router)
+app.include_router(auth.router)
