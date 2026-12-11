@@ -1,4 +1,4 @@
-﻿# Market Scan: Event Booking & Reserved-Seating Patterns
+# Market Scan: Event Booking & Reserved-Seating Patterns
 
 Reviewed the public product patterns (not code, assets or branding) of BookMyShow, Ticketmaster,
 SeatGeek, Fandango, Eventbrite, AXS, DICE, Luma, Paytm Insider and District. The goal is not to
@@ -13,10 +13,10 @@ decision layer around them distinctly EventFlow.
 
 | Platform | Reserved-seating pattern worth learning from | What EventFlow keeps | What EventFlow rejects |
 | --- | --- | --- | --- |
-| **BookMyShow** | Date strip â†’ venue â†’ showtime list â†’ **â€œHow many seats?â€** â†’ seat map with row letters, aisle-split blocks, tier price labels and Available / Sold / Bestseller / Selected states | Quantity-first flow, showtime list, tier labels, aisle-aware map, a visible hold countdown | Pink clone styling, bestseller upsell, urgency theatre, hidden convenience fees |
-| **Ticketmaster** | Quantity first, interactive map with zoom/pan, map-or-list fallback, accessible-seat filter, â€œview from seatâ€, clear fees | Accessible preference, zoomable map, selected-seat chips as a list fallback, view score in the seat story | Queue pressure, resale complexity, fee surprises |
-| **SeatGeek** | Deal Score blends price, location and value; â€œview from seatâ€ photos; mobile map | Explainable value: a seat story with view score and togetherness, not an opaque score | Proprietary score with no explanation, photo libraries we do not have |
-| **Fandango** | Date â†’ theatre â†’ showtime â†’ reserved seats, persistent order summary | Showtime-first flow, sticky order summary, simple checkout | Add-on upsells and convenience-fee surprises |
+| **BookMyShow** | Date strip → venue → showtime list → **"How many seats?"** → seat map with row letters, aisle-split blocks, tier price labels and Available / Sold / Bestseller / Selected states | Quantity-first flow, showtime list, tier labels, aisle-aware map, a visible hold countdown | Pink clone styling, bestseller upsell, urgency theatre, hidden convenience fees |
+| **Ticketmaster** | Quantity first, interactive map with zoom/pan, map-or-list fallback, accessible-seat filter, "view from seat", clear fees | Accessible preference, zoomable map, selected-seat chips as a list fallback, view score in the seat story | Queue pressure, resale complexity, fee surprises |
+| **SeatGeek** | Deal Score blends price, location and value; "view from seat" photos; mobile map | Explainable value: a seat story with view score and togetherness, not an opaque score | Proprietary score with no explanation, photo libraries we do not have |
+| **Fandango** | Date → theatre → showtime → reserved seats, persistent order summary | Showtime-first flow, sticky order summary, simple checkout | Add-on upsells and convenience-fee surprises |
 | **Eventbrite** | Ticket tiers, organiser identity, QR-style tickets, clear confirmation | Tier pricing, unique ticket codes, confirmation and My Bookings | Fee opacity, forced account friction |
 | **AXS** | Premium sections, interactive maps, accessible inventory | VIP / Premium / Regular / Accessible tiers, accessible seat preference | Overly complex venue navigation |
 | **DICE / Luma** | Mobile-first, minimal event page, saved events, fast RSVP | Saved events, mobile-first sheets, uncluttered steps | Fake scarcity, waitlist complexity for this scope |
@@ -33,7 +33,7 @@ The strongest booking flows agree on one sequence:
 4. **Hold the seats with a visible, server-authoritative countdown.**
 5. **Check out and receive a unique ticket per seat.**
 
-BookMyShowâ€™s quantity step is not accidental. Public UX analysis of the flow notes that a
+BookMyShow's quantity step is not accidental. Public UX analysis of the flow notes that a
 quantity-first modal reduces taps for groups: a party of 10 should not have to tap 10 seats just to
 tell the system how many people are coming. Ticketmaster and Fandango follow the same
 quantity-before-map pattern.
@@ -43,7 +43,7 @@ quantity-before-map pattern.
 | Pattern | Where it lives |
 | --- | --- |
 | Date strip, venue list, green showtime buttons | `SeatBookingModal.tsx`, `showtimes.ts` |
-| Party size before the seat map | â€œHow many seats?â€ card, `partySize` / `pendingSize` |
+| Party size before the seat map | "How many seats?" card, `partySize` / `pendingSize` |
 | Row letters, aisle-split blocks, numbered seats | `SeatMapView.tsx` |
 | Tier price labels above each block | `SeatMapView.tsx` |
 | Available / Sold / Smart pick / Selected / Accessible legend | `SeatMapView.tsx` |
@@ -61,14 +61,14 @@ The booking flow stays the same, but the map is not forced into one shape:
 
 | Room / category | Layout | Behaviour |
 | --- | --- | --- |
-| Party, music, standing shows | **Standing room** | No seat map. Party size â†’ general-admission checkout. |
+| Party, music, standing shows | **Standing room** | No seat map. Party size → general-admission checkout. |
 | Conference, workshop | **Straight rows** | Row letters, centre aisle, tier price labels. |
 | Theatre | **Rectangular theatre blocks** | Orchestra, mezzanine and balcony blocks with aisles, numbered seats and tier prices. |
 | Sports | **Circular stadium bowl** | Concentric rings around a central field, with a tier legend. |
 | Comedy | **Half circle** | Arc rows facing a curved stage, with a tier legend. |
 
 This is deliberate. A standing-room gig with a fake seat grid is dishonest; a stadium forced into
-straight rows is unusable. EventFlow keeps the same showtime â†’ party size â†’ checkout contract and
+straight rows is unusable. EventFlow keeps the same showtime → party size → checkout contract and
 lets the venue layout change underneath it. The backend layout keys are `standing`, `theatre`,
 `workshop`, `stadium` and `comedy`.
 
@@ -85,7 +85,7 @@ This keeps discovery focused on the event, while the booking step stays fully tr
 
 ### Mood-first personalisation
 
-Most ticketing sites ask “what do you want to see?”. EventFlow also asks “how do you feel?”.
+Most ticketing sites ask "what do you want to see?". EventFlow also asks "how do you feel?".
 Electric, Curious, Laugh, Dramatic, Competitive and Hands-on moods filter the lineup and adapt the
 live signal. The recommendation is real availability, not invented social proof.
 
@@ -98,39 +98,39 @@ display and leaves a clean seam for a real provider later.
 
 ## 3. The unique EventFlow model: party-first, preference-led seating
 
-Most platforms optimise for **â€œwhich seat is popular?â€** or **â€œwhich listing is the best deal?â€**.
-EventFlow optimises for **â€œwhat does this group actually need?â€**
+Most platforms optimise for **"which seat is popular?"** or **"which listing is the best deal?"**.
+EventFlow optimises for **"what does this group actually need?"**
 
-### Step 1 â€” Showtime
+### Step 1 — Showtime
 Pick a date and venue, then a showtime. The date strip and venue list are familiar on purpose.
 
-### Step 2 â€” Party size and a preference
-Choose 1â€“10 seats, then tell Smart Match what matters:
+### Step 2 — Party size and a preference
+Choose 1–10 seats, then tell Smart Match what matters:
 
 | Preference | What it optimises |
 | --- | --- |
 | **Together** | Consecutive seats in the best available section |
 | **Best view** | Highest view score, closest to the stage and centre |
-| **Aisle** | Seats next to a row edge or the mapâ€™s centre aisle |
+| **Aisle** | Seats next to a row edge or the map's centre aisle |
 | **Budget** | Lowest all-in total for the whole party |
 | **Accessible** | Step-free seats only, with the same group logic |
 
-This is deliberately different from BookMyShowâ€™s Bestseller Seats. Bestseller is a popularity
-signal. EventFlowâ€™s Smart Match is a **stated preference**, and every recommendation comes with a
+This is deliberately different from BookMyShow's Bestseller Seats. Bestseller is a popularity
+signal. EventFlow's Smart Match is a **stated preference**, and every recommendation comes with a
 plain-language reason.
 
-### Step 3 â€” Explained recommendations
+### Step 3 — Explained recommendations
 The server ranks consecutive seat windows and returns the best group plus a reason such as:
 
-- â€œ2 consecutive seats in VIP (VIP), close to the stage and centre.â€
-- â€œ2 seats with the strongest stage view in VIP â€” about 100% visibility.â€
-- â€œ2 aisle seats in Regular, easy to reach without climbing over the row.â€
-- â€œThe lowest total for 2 seats â€” â‚¹3,000 all-in in Regular.â€
+- "2 consecutive seats in VIP (VIP), close to the stage and centre."
+- "2 seats with the strongest stage view in VIP — about 100% visibility."
+- "2 aisle seats in Regular, easy to reach without climbing over the row."
+- "The lowest total for 2 seats — ₹3,000 all-in in Regular."
 
 The map marks the recommendation as a **Smart pick** (coral outline). The user can accept it,
 change one seat, or ask for a different preference.
 
-### Step 4 â€” Seat story
+### Step 4 — Seat story
 After selection, the summary explains the seats in human terms:
 
 - section and row
@@ -139,10 +139,10 @@ After selection, the summary explains the seats in human terms:
 - a one-line view description
 - a one-tap **Smart Match my group** action if the group is split
 
-This borrows the *intent* of Ticketmasterâ€™s â€œview from seatâ€ and SeatGeekâ€™s Deal Score, without
+This borrows the *intent* of Ticketmaster's "view from seat" and SeatGeek's Deal Score, without
 pretending to have photos or proprietary market data.
 
-### Step 5 â€” Hold, checkout, ticket
+### Step 5 — Hold, checkout, ticket
 The server holds the exact seats for 10 minutes, rejects conflicts with `409`, and issues one unique
 ticket code per seat after confirmation. The countdown is server-authoritative; the frontend timer is
 display only.
@@ -157,17 +157,17 @@ display only.
 | Aisle-aware map | Yes | Yes | Yes | **Yes** |
 | Price tiers | Yes | Yes | Yes | **Yes** |
 | Accessible seats | Yes | Yes | Yes | **Yes** |
-| Preference-led group match | No (popularity signal) | Filters only | Deal score only | **Yes â€” Together / View / Aisle / Budget / Accessible** |
-| Explanation for the pick | Limited | Limited | Score only | **Yes â€” plain-language reason** |
-| Seat story for the group | No | View preview | View photos | **Yes â€” view score + togetherness** |
-| Transparent all-in price | Fees can surprise | Fees can surprise | Fees can surprise | **Yes â€” no fake fees** |
+| Preference-led group match | No (popularity signal) | Filters only | Deal score only | **Yes — Together / View / Aisle / Budget / Accessible** |
+| Explanation for the pick | Limited | Limited | Score only | **Yes — plain-language reason** |
+| Seat story for the group | No | View preview | View photos | **Yes — view score + togetherness** |
+| Transparent all-in price | Fees can surprise | Fees can surprise | Fees can surprise | **Yes — no fake fees** |
 | Server-enforced hold | Yes | Yes | Yes | **Yes** |
 
 ## 4. What we deliberately did not copy
 
-- **Queue pressure and fake scarcity.** No artificial â€œ3 people are lookingâ€ messages. Availability
+- **Queue pressure and fake scarcity.** No artificial "3 people are looking" messages. Availability
   is real and server-derived.
-- **Hidden fees.** The total is the total. The booking fee is shown as â‚¹0.
+- **Hidden fees.** The total is the total. The booking fee is shown as ₹0.
 - **Real payments.** The checkout is explicitly a simulation; no card data is collected.
 - **Resale and transfers.** Out of scope and would need ownership and fraud rules.
 - **3D seat photos.** We do not have a photo library, so we use a transparent view score instead of
@@ -185,7 +185,7 @@ truth:
 
 - Hold creation is one transaction with a conditional `UPDATE ... WHERE status = 'available'`.
   If the row count does not match the request, the hold rolls back and returns `409`.
-- Confirmation claims the hold exactly once (`status = 'active'` â†’ `'confirmed'`) and moves all held
+- Confirmation claims the hold exactly once (`status = 'active'` → `'confirmed'`) and moves all held
   seats to booked in the same transaction.
 - Unique `(show_id, seat_id)` inventory prevents duplicate seat rows.
 - Expired holds are released lazily before map/hold/confirm reads, and the server owns the expiry
@@ -196,17 +196,17 @@ truth:
 ## 6. Future work
 
 1. Companion seats for accessible bookings.
-2. A real â€œview from seatâ€ illustration generated from seat coordinates.
+2. A real "view from seat" illustration generated from seat coordinates.
 3. Map/list fallback for very large venues and screen readers.
 4. Waitlist and release notifications when a held seat expires.
 5. Real payment provider and refunds.
-6. Analytics-driven â€œpopular near youâ€ as an optional signal, clearly labelled as popularity rather
+6. Analytics-driven "popular near you" as an optional signal, clearly labelled as popularity rather
    than a guarantee.
 
 ## 7. Outcome
 
-The app now supports the full booking type people expect from a modern ticketing product â€” showtime
-â†’ party size â†’ exact seats â†’ hold â†’ checkout â†’ ticket â€” while the decision layer is recognisably
+The app now supports the full booking type people expect from a modern ticketing product — showtime
+→ party size → exact seats → hold → checkout → ticket — while the decision layer is recognisably
 EventFlow: preference-led, explainable and transparent. See the refreshed screenshots in
 [`screenshots/`](screenshots/).
 

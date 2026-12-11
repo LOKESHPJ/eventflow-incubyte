@@ -1,4 +1,4 @@
-﻿"""Venue layouts, standing room and reserved-show publishing."""
+"""Venue layouts, standing room and reserved-show publishing."""
 
 from datetime import datetime, timedelta, timezone
 from math import cos, pi, radians, sin
@@ -26,12 +26,12 @@ WORKSHOP_SECTIONS = [
 ]
 
 LAYOUTS = {
-    "theatre": "Theatre Â· curved auditorium",
-    "conference": "Conference Â· straight rows",
-    "workshop": "Workshop Â· tables",
-    "stadium": "Stadium Â· circular bowl",
-    "comedy": "Comedy Â· half circle",
-    "standing": "Standing room Â· no seats",
+    "theatre": "Theatre · curved auditorium",
+    "conference": "Conference · straight rows",
+    "workshop": "Workshop · tables",
+    "stadium": "Stadium · circular bowl",
+    "comedy": "Comedy · half circle",
+    "standing": "Standing room · no seats",
 }
 
 PRICE_MULTIPLIERS = {

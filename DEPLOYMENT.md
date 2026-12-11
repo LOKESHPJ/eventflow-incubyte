@@ -47,13 +47,15 @@ The repository now includes a single production container:
 4. Keep the **Starter** web plan and **Basic 256 MB** Postgres plan for an always-on
    service. Render's free web plan spins down after inactivity, so it is not 24/7.
 5. Deploy. Wait for the `/health` check to pass.
-6. Open the Render **Shell** for the web service and run once:
+6. The first boot seeds the eight demo events and the demo accounts automatically
+   (`SEED_DEMO=1`). If you ever need a clean reset, open the Render **Shell** and run:
 
    ```bash
    python seed_seating.py
    ```
 
-   This creates the eight demo events and the demo accounts.
+   The seed removes bookings, holds, seats and events, then rebuilds the catalogue.
+   Accounts are kept if they already exist.
 7. Open the generated URL, for example:
 
    ```text
@@ -78,6 +80,7 @@ The repository now includes a single production container:
 | `CORS_ORIGINS` | `*` — same-origin deployment, so CORS is not used |
 | `HOLD_MINUTES` | `10` |
 | `MAX_TICKETS_PER_HOLD` | `10` |
+| `SEED_DEMO` | `1` — seeds the demo catalogue when the database is empty |
 
 For a real production launch, replace the demo accounts, rotate `JWT_SECRET`, and set
 `CORS_ORIGINS` to the exact public URL.

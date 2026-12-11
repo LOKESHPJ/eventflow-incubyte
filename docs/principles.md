@@ -13,7 +13,7 @@ run, read or click.
 
 - Built every backend behaviour as a failing test first, then the smallest implementation, then a
   refactor only when it removed real duplication.
-- Reached 32 backend tests and 99% line coverage without chasing 100% for its own sake.
+- Reached 58 backend tests and 92% line coverage without chasing 100% for its own sake.
 - Solved concurrency with one conditional `UPDATE` instead of a locking layer the kata does not
   need.
 - Kept the code readable: feature routers, one responsibility per module, typed contracts.
@@ -21,7 +21,7 @@ run, read or click.
 **Where to look**
 
 - [`tdd-evidence.md`](tdd-evidence.md) — red/green table and verifier script.
-- [`test-report.md`](test-report.md) — 32 tests, coverage table, manual checks.
+- [`test-report.md`](test-report.md) — 58 tests, coverage table, manual checks.
 - `backend/app/routers/bookings.py` — the atomic seat rule.
 
 **What I would improve**

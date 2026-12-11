@@ -1,4 +1,4 @@
-﻿# How I Worked With AI
+# How I Worked With AI
 
 This is the honest account of the AI collaboration on EventFlow. The short version: AI wrote fast, I decided what was true, and the tests settled the arguments.
 
@@ -9,14 +9,14 @@ This is the honest account of the AI collaboration on EventFlow. The short versi
 | **ChatGPT** | The original scaffold: first FastAPI/React structure, models, routes and a starter test file. |
 | **ChatGPT** | The assessment pass: gap analysis, admin UI, filters, booking dialog, accessibility, the UTC fix, expanded tests, CI, documentation and the browser verification. |
 
-Every AI-assisted commit carries a co-author trailer, and the complete session is in [`prompts/`](../prompts/).
+Every AI-assisted commit carries a co-author trailer, and the public ChatGPT conversation is linked in [`prompts/chatgpt-session.md`](../prompts/chatgpt-session.md).
 
 ## What AI was genuinely good at
 
 - **Boilerplate velocity.** Schemas, CRUD handlers, React forms and CSS scaffolding appeared in minutes. That gave me time to think about the rules instead of typing them.
 - **Breadth.** It suggested edge cases I had not listed: duplicate event codes, overbooking, cancellation after start, timezone drift, missing React types.
 - **A second pair of eyes.** Turning the PDF into a requirement matrix exposed gaps faster than reading it alone.
-- **Mechanical repetition.** Thirty-two tests, CI YAML and documentation are exactly the kind of work that benefits from a tireless assistant.
+- **Mechanical repetition.** Fifty-eight tests, CI YAML and documentation are exactly the kind of work that benefits from a tireless assistant.
 
 ## What I rejected, changed or caught
 
@@ -46,14 +46,14 @@ Applying a venue filter and then opening **Manage** showed only the filtered eve
 
 The original history had one test-first commit and a lot of code-first ones. That is not what the assessment asks for. I replayed the work as feature slices where each `test:` commit is executable and red, and the next `feat:` commit turns it green. I verified this by checking out commits in isolated worktrees:
 
-- `710ad07` â†’ 8 failed, 10 passed
-- `8080e24` â†’ 18 passed
+- `710ad07` → 8 failed, 10 passed
+- `8080e24` → 18 passed
 
 The same pattern holds for auth, search, booking, cancellation, details/UTC and the frontend helpers. Refactors follow green states, not red ones.
 
 ## How I verified instead of trusting
 
-- Ran the backend suite after every slice; 32 tests, 99% line coverage.
+- Ran the backend suite after every slice; the final suite has 58 tests and 92% line coverage.
 - Ran `npm test` and `npm run build`, not just the dev server.
 - Used browser automation for the real flows: sign-in, filters, booking, cancel, admin create/edit/delete/add-seats, Escape-to-close, role-based navigation.
 - Re-ran the red commits to confirm they fail for the intended reason.
@@ -63,9 +63,9 @@ The same pattern holds for auth, search, booking, cancellation, details/UTC and 
 
 1. **Write the failing test first** when the behaviour matters.
 2. **Never accept code I cannot explain** line by line.
-3. **Small slices, one commit at a time** â€” easier to review and revert.
+3. **Small slices, one commit at a time** — easier to review and revert.
 4. **Verify at the boundary** (HTTP status, JSON shape, browser rendering), not just in the unit test.
-5. **Disclose the tool** in the commit and in `prompts/`. Hiding it would misrepresent the work.
+5. **Disclose the tool** in the commit and in the linked conversation. Hiding it would misrepresent the work.
 6. **Keep the boring parts boring.** The interesting part is the seat rule, not a custom state machine.
 
 ## Reflection

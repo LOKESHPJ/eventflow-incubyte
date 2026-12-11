@@ -1,4 +1,4 @@
-﻿# Test Report
+# Test Report
 
 **Date:** 11 December 2026
 **Environment:** Windows, Python 3.12.10, pytest 8.3.4, Node 24, Vitest 5.1.2
@@ -10,18 +10,18 @@ cd backend
 pytest -v --cov=app --cov-report=term-missing
 ```
 
-**Result:** 54 passed, 1 warning (third-party Starlette deprecation), 49.94s.
+**Result:** 58 passed, 1 warning (third-party Starlette deprecation), 43.95s.
 Raw output: [test-output.txt](test-output.txt).
 
 ### Coverage
 
 | Module | Statements | Missed | Coverage |
 | --- | ---: | ---: | ---: |
-| app/config.py | 9 | 0 | 100% |
+| app/config.py | 15 | 0 | 100% |
 | app/database.py | 13 | 0 | 100% |
 | app/dependencies.py | 21 | 3 | 86% |
-| app/main.py | 52 | 11 | 79% |
-| app/models.py | 162 | 0 | 100% |
+| app/main.py | 69 | 22 | 68% |
+| app/models.py | 164 | 0 | 100% |
 | app/observability.py | 8 | 0 | 100% |
 | app/routers/auth.py | 31 | 0 | 100% |
 | app/routers/bookings.py | 45 | 0 | 100% |
@@ -35,7 +35,7 @@ Raw output: [test-output.txt](test-output.txt).
 | app/timeutils.py | 5 | 0 | 100% |
 | app/version.py | 1 | 0 | 100% |
 | app/routers/admin.py | 25 | 0 | 100% |
-| **Total** | **1144** | **86** | **92%** |
+| **Total** | **1165** | **97** | **92%** |
 
 ### What is covered
 
@@ -83,7 +83,7 @@ npm run build
 
 ## Manual end-to-end verification
 
-Performed against the running application at <http://127.0.0.1:5173> with the real API on port 8000.
+Performed against the same-origin application at <http://127.0.0.1:8000> and the public tunnel.
 
 - [x] Register a normal user and log in.
 - [x] Verify the normal user has no Manage tab.
@@ -95,7 +95,7 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Create an event in the admin UI, edit its price, add seats and delete it.
 - [x] Confirm event times display correctly in the local timezone (UTC stored, local rendered).
 - [x] Confirm category chips, sorting and countdown labels update the lineup.
-- [x] Confirm date tabs narrow the calendar and â€œShow all datesâ€ restores it.
+- [x] Confirm date tabs narrow the calendar and "Show all dates" restores it.
 - [x] Confirm event details open, saving toggles, and the Saved filter shows the saved event.
 - [x] Confirm checkout shows trust signals and a confirmation receipt with reference.
 - [x] Confirm the calendar export button produces an `.ics` file.

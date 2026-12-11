@@ -79,7 +79,7 @@ This kata was solo, but the workflow is built for remote pairing:
 AI assistance is allowed and expected, but it must be disclosed:
 
 - Add the co-author trailer to every AI-assisted commit.
-- Export the complete session into `prompts/`; do not summarise it.
+- Link the public ChatGPT conversation in `prompts/chatgpt-session.md`; do not replace it with a summary.
 - Do not accept code you cannot explain. If the assistant cannot justify a line, rewrite it.
 - Prefer a failing test over a generated paragraph of confidence.
 

@@ -22,7 +22,7 @@ A short, factual log of the assessment. Dates are local.
 - Added operational endpoints: `/health`, `/ready`, request IDs, security headers and timing logs.
 - Split the API into feature routers and shared UTC handling.
 - Rebuilt the Git history as executable TDD slices: red `test:` commit → green `feat:` commit → `refactor:` where it earned its place.
-- Verified red and green states in isolated worktrees, refreshed coverage (32 tests, 99%), screenshots, the test report and the AI session export.
+- Verified red and green states in isolated worktrees, refreshed coverage (58 tests, 92%), screenshots, the test report and the public ChatGPT link.
 
 ## What I would do next
 

@@ -22,6 +22,31 @@ from .version import __version__
 
 Base.metadata.create_all(bind=engine)
 
+
+def _seed_if_empty() -> None:
+    """Seed the demo catalogue once on a fresh database (for container hosts)."""
+    if os.getenv("SEED_DEMO", "0") != "1":
+        return
+    from .database import SessionLocal
+    from . import models
+
+    db = SessionLocal()
+    try:
+        if db.query(models.Event).count() > 0:
+            return
+    finally:
+        db.close()
+    try:
+        import seed_seating
+
+        seed_seating.main()
+        logger.info("demo catalogue seeded on first boot")
+    except Exception:  # pragma: no cover - deployment convenience only
+        logger.exception("demo seeding failed; start the app and run seed_seating.py")
+
+
+_seed_if_empty()
+
 TAGS = [
     {"name": "Operations", "description": "Liveness, readiness and service metadata."},
     {"name": "Authentication", "description": "Registration, login and the current profile."},

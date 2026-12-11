@@ -19,8 +19,8 @@ Download it → **Settings → General → Social preview → Edit** → upload.
 
 ## 3. Release — done
 
-Tag `v1.6.0` is pushed and the **EventFlow v1.6.0** release is published from
-[docs/release-v1.6.0.md](release-v1.6.0.md).
+Tag `v1.7.0-seating` is pushed. Current release notes are in
+[docs/release-v1.7.0.md](release-v1.7.0.md).
 
 ## 4. ChatGPT history — done
 
@@ -28,8 +28,8 @@ The original ChatGPT conversation is linked publicly in
 [`prompts/chatgpt-session.md`](../prompts/chatgpt-session.md):
 <https://chatgpt.com/share/6b1b8ec7-265c-83e8-8387-10773f9d4429>.
 
-Verify it opens in a private browser window. If the link is later disabled, export the conversation
-and replace the link file with the original export.
+Verify it opens in a private browser window. If the link is later disabled, create a fresh public
+share link and replace the link in `prompts/chatgpt-session.md`.
 
 ## 5. Submit (5 minutes)
 
@@ -46,10 +46,10 @@ Docker Compose for PostgreSQL; a managed host needs `DATABASE_URL`, `JWT_SECRET`
 ## Final checks
 
 - [x] `master` pushed, CI green
-- [x] 32 backend tests at 99%, 21 frontend tests
+- [x] 58 backend tests at 92%, 36 frontend tests
 - [x] Production build succeeds
-- [x] Screenshots, test report, requirement matrix, market scan, AI session
-- [x] Annotated tags through `v1.6.0`
+- [x] Screenshots, test report, requirement matrix, market scan, ChatGPT link
+- [x] Annotated tag `v1.7.0-seating`
 - [x] Verified bundle at `C:\Users\acer\Downloads\Lokesh-P-J.bundle`
 - [x] About description/topics set
 - [ ] Social preview uploaded

@@ -19,6 +19,8 @@ services:
         value: "10"
       - key: MAX_TICKETS_PER_HOLD
         value: "10"
+      - key: SEED_DEMO
+        value: "1"
 
 databases:
   - name: eventflow-db

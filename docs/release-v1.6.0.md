@@ -1,4 +1,6 @@
-## EventFlow v1.6.0
+## EventFlow v1.6.0 (historical)
+
+> Historical release notes. The current build is documented in [release-v1.7.0.md](release-v1.7.0.md).
 
 A production-minded event ticketing experience: discover by category and date, save events, book
 with an atomic seat rule, and manage the calendar from an operator workspace.
