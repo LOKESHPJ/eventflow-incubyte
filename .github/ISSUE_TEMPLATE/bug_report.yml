@@ -1,0 +1,61 @@
+name: Bug report
+description: Something behaves differently than the brief or the UI promises.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A bug report is most useful when it contains a failing scenario, not only a screenshot.
+        Please remove tokens, passwords and personal data before posting.
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: The actual behaviour, including the visible error or status code.
+      placeholder: "Booking two tickets returned 500, but one ticket works..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: The rule from the brief or the UI contract.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the event, ticket count, user role and any filter state.
+      placeholder: |
+        1. Sign in as ...
+        2. Open event ...
+        3. Enter ... tickets
+        4. Confirm
+    validations:
+      required: true
+  - type: input
+    id: request-id
+    attributes:
+      label: Request ID (if available)
+      description: Every API response includes X-Request-ID. It makes the server log easy to find.
+      placeholder: "e.g. 4f9a2c..."
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, screen size, API base URL, backend version.
+      placeholder: "Chrome 131 / Windows 11 / 1440px / local API 1.1.0"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshot, console output, failing test or curl command. Do not paste secrets.
+  - type: checkboxes
+    id: tdd
+    attributes:
+      label: TDD
+      options:
+        - label: I can help write the failing test for this (or have written one).
+        - label: This is a security issue and should be reported privately instead.

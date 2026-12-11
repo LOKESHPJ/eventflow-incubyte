@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture and decisions
+    url: https://github.com/LOKESHPJ/eventflow-incubyte/blob/main/docs/architecture.md
+    about: Read the design, trade-offs and future work before opening a large feature.
+  - name: Assessment evidence
+    url: https://github.com/LOKESHPJ/eventflow-incubyte/blob/main/docs/assessment-compliance.md
+    about: See how each requirement maps to implementation and tests.
+  - name: TDD evidence
+    url: https://github.com/LOKESHPJ/eventflow-incubyte/blob/main/docs/tdd-evidence.md
+    about: Verify the red and green commits yourself.

@@ -1,0 +1,63 @@
+name: Feature request
+description: Propose a behaviour with testable acceptance criteria.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Features are easier to review when the outcome is testable. Describe the user problem first,
+        then the smallest slice that would prove it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who is blocked, and what are they trying to do?
+      placeholder: "An admin cannot see which categories are underperforming..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: The smallest user-visible change that solves the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Use Given/When/Then. Each criterion should be testable.
+      placeholder: |
+        Given an admin on the Manage tab
+        When they add 5 seats to an event
+        Then availability increases by 5 and the metric updates
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options:
+        - Low — internal or easy to revert
+        - Moderate — user-facing or business logic
+        - High — auth, payments, data migration
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What are we deliberately not doing in this slice?
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test plan
+      description: Which failing test would prove this first?
+      placeholder: "A 409 when seats < tickets; seats unchanged after the failure."
+  - type: checkboxes
+    id: tdd
+    attributes:
+      label: TDD
+      options:
+        - label: I will start with a failing test before implementation.
