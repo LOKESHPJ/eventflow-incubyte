@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowRight, CalendarDays, CalendarPlus, Heart, MapPin, Ticket, X } from 'lucide-react';
 import type { EventItem } from '../api';
-import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
+import { dateParts, formatDateTime, hasStarted } from '../lib/format';
 import { availabilityLabel, eventBlurb } from '../lib/eventView';
 import { eventImage } from '../lib/eventMedia';
 import { buildIcs, downloadIcs, plusHours } from '../lib/calendar';
@@ -89,7 +89,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
           <p className="detail-copy">{eventBlurb(event)}</p>
 
           <div className="detail-facts">
-            <div><span>From</span><b>{money(event.ticket_price)}</b></div>
+            <div><span>Seating</span><b>{event.reserved_seating ? 'Reserved' : 'General admission'}</b></div>
             <div><span>Availability</span><b>{availabilityLabel(event.seats_available)}</b></div>
             <div><span>Category</span><b>{event.category}</b></div>
           </div>

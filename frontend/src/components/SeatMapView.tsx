@@ -13,6 +13,14 @@ type Props = {
 
 type DisplaySeat = Seat & { displayX: number };
 
+const TIER_COLORS: Record<string, string> = {
+  VIP: '#f25f7a',
+  PREMIUM: '#b16cff',
+  REGULAR: '#4fa3ff',
+  ECONOMY: '#43d17a',
+  ACCESSIBLE: '#9aa4b2',
+};
+
 export default function SeatMapView({ map, selected, tierFilter, bestseller, onToggle }: Props) {
   const [zoom, setZoom] = useState(1);
   const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -47,7 +55,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
     const ys = displaySeats.map((seat) => seat.y);
     const minX = Math.min(...xs) - 62;
     const maxX = Math.max(...xs) + 34;
-    const minY = Math.min(...ys) - 94;
+    const minY = Math.min(...ys) - (theatreLayout ? 150 : 94);
     const maxY = Math.max(...ys) + 36;
     return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
   }, [displaySeats]);
@@ -61,7 +69,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
     ? (Math.min(...displaySeats.map((seat) => seat.y)) + Math.max(...displaySeats.map((seat) => seat.y))) / 2
     : centerY;
   const stageY = bounds.minY + 10;
-  const stageWidth = Math.min(330, bounds.width * 0.46);
+  const stageWidth = Math.min(theatreLayout ? 360 : 330, bounds.width * 0.46);
 
   const sectionLabels = useMemo(() => {
     const groups = new Map<number, DisplaySeat[]>();
@@ -101,20 +109,29 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
       if (!current) {
         found.set(seat.tier, {
           tier: seat.tier,
-          color: sectionColorMap.get(seat.section_code) ?? '#c9c1ee',
+          color: TIER_COLORS[seat.tier] ?? sectionColorMap.get(seat.section_code) ?? '#c9c1ee',
           min: seat.price_cents,
         });
       } else if (seat.price_cents < current.min) {
         current.min = seat.price_cents;
       }
     }
-    return [...found.values()].sort((a, b) => a.min - b.min);
+    return [...found.values()].sort((a, b) => b.min - a.min);
   }, [map.seats, sectionColorMap]);
 
   const dimmed = (seat: Seat) => tierFilter !== 'all' && seat.tier !== tierFilter;
 
   return (
     <div className="seatmap-shell">
+      {theatreLayout && (
+        <div className="theatre-price-bar" aria-label="Ticket prices from high to low">
+          {tierLegend.map((tier) => (
+            <span key={tier.tier}>
+              <i style={{ background: tier.color }} /> {tier.tier} <b>{money(tier.min / 100)}</b>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="seatmap-toolbar" role="group" aria-label="Seat map zoom">
         <button type="button" onClick={() => setZoom((value) => Math.min(1.8, Number((value + 0.15).toFixed(2))))} aria-label="Zoom in">
           <Plus size={15} />
@@ -186,7 +203,7 @@ export default function SeatMapView({ map, selected, tierFilter, bestseller, onT
               )}
             </g>
 
-            {!circularLayout && sectionLabels.map((section) => (
+            {!circularLayout && !theatreLayout && sectionLabels.map((section) => (
               <text key={section.id} x={section.x} y={section.y} textAnchor="middle" className="tier-label">
                 {section.label}
               </text>

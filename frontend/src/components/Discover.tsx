@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, Heart, MapPin, Search, Sparkles, Ticket } from 'lucide-react';
 import type { EventItem, Filters } from '../api';
-import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
+import { dateParts, formatDateTime, hasStarted } from '../lib/format';
 import { availabilityLabel, countdownLabel, featuredEvent, sortEvents, type SortKey } from '../lib/eventView';
 import { matchesDateFilter, type DateFilter } from '../lib/discovery';
 import { eventImage } from '../lib/eventMedia';
@@ -143,7 +143,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
             </div>
             <div className="hero-ticket-meta">
               <span>{featured ? `${dateParts(featured.starts_at).day} ${dateParts(featured.starts_at).month}` : '2026'}</span>
-              <span>{featured ? money(featured.ticket_price) : 'ANYWHERE'}</span>
+              <span>{featured ? featured.category : 'ANYWHERE'}</span>
             </div>
             <div className="barcode"></div>
           </button>
@@ -368,7 +368,6 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                 </button>
                 <div className="event-bottom">
                   <div className="price-block">
-                    <b>{money(event.ticket_price)}</b>
                     <small className={!soldOut && event.seats_available <= 10 ? 'hot' : ''}>
                       {availabilityLabel(event.seats_available)}
                     </small>
