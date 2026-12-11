@@ -37,11 +37,15 @@ share link and replace the link in `prompts/chatgpt-session.md`.
 - Bundle fallback: `C:\Users\acer\Downloads\Lokesh-P-J.bundle`
 - Google form: paste the repository link and the answer drafts already prepared.
 
-## 6. Optional: public deployment
+## 6. Public deployment — done
 
-A live URL is the one thing that still separates this from most submissions. The project includes
-Docker Compose for PostgreSQL; a managed host needs `DATABASE_URL`, `JWT_SECRET` and
-`CORS_ORIGINS`. Ask for a Render/Railway/Fly configuration if you want it prepared.
+Live on Render's free plan:
+**<https://eventflow-incubyte.onrender.com>**
+
+The service builds the same-origin container and seeds the demo catalogue on first boot. The free
+instance sleeps after inactivity, so the first request can take up to a minute. For persistent
+PostgreSQL, apply the blueprint in `render.yaml`; the current free demo uses SQLite inside the
+container, so its data resets on redeploy.
 
 ## Final checks
 
@@ -52,6 +56,7 @@ Docker Compose for PostgreSQL; a managed host needs `DATABASE_URL`, `JWT_SECRET`
 - [x] Annotated tag `v1.7.0-seating`
 - [x] Verified bundle at `C:\Users\acer\Downloads\Lokesh-P-J.bundle`
 - [x] About description/topics set
+- [x] Live Render URL: <https://eventflow-incubyte.onrender.com>
 - [ ] Social preview uploaded
 - [x] Release body published
 - [x] ChatGPT share link added
