@@ -65,6 +65,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   return (
     <>
       <section className="hero">
+        <div className="hero-aurora" aria-hidden="true"></div>
         <div className="hero-copy">
           <p className="eyebrow"><Sparkles size={13} /> CURATED LIVE EXPERIENCES</p>
           <h1>Life happens<br /><em>out there.</em></h1>

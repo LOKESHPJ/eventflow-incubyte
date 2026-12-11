@@ -310,6 +310,7 @@ export default function App() {
           </div>
         )}
 
+        <div className="tab-panel" key={tab}>
         {tab === 'discover' && (
           <Discover
             events={events}
@@ -356,6 +357,7 @@ export default function App() {
             onDelete={deleteEvent}
           />
         )}
+        </div>
 
         <footer>
           <span className="footer-brand"><span className="brand-icon mini"><Ticket /></span> eventflow</span>
