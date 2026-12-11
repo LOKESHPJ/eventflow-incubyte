@@ -121,3 +121,7 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Pay with the success test card; confirm the receipt shows the card ending and a payment record appears for admins.
 - [x] Confirm the decline test card shows a clear error without creating a booking.
 - [x] Log in as admin; confirm the control room shows revenue, bookings, seats sold, active holds, recent bookings and payments.
+- [x] Open an event; confirm the URL becomes /events/:id and Back closes the detail modal.
+- [x] Open the booking flow; confirm the URL becomes /events/:id/book, and Back returns to the event detail.
+- [x] Confirm Back from the event detail returns to Discover instead of leaving the web app.
+- [x] Confirm deep links such as /events/4, /bookings, and /manage load through the SPA fallback.

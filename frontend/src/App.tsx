@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Moon, Sun, Ticket, Settings, XCircle } from 'lucide-react';
 import {
   clearSession,
@@ -47,7 +48,11 @@ export default function App() {
   const [user, setUser] = useState<User | null>(getStoredUser());
   const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem('eventflow_theme') === 'light' ? 'light' : 'dark'));
   const [booting, setBooting] = useState(() => !!getToken() && !getStoredUser());
-  const [tab, setTab] = useState<Tab>('discover');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const path = location.pathname;
+  const tab: Tab = path.startsWith('/bookings') ? 'bookings' : path.startsWith('/manage') ? 'manage' : 'discover';
+  const bookPathRef = useRef('');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [adminOverview, setAdminOverview] = useState<AdminOverview | null>(null);
@@ -124,8 +129,8 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if (user?.role === 'admin') void loadAdminOverview();
-  }, [user, loadAdminOverview]);
+    if (user?.role === 'admin' && path.startsWith('/manage')) void loadAdminOverview();
+  }, [user, path, loadAdminOverview]);
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -133,7 +138,7 @@ export default function App() {
       setEvents([]);
       setBookings([]);
       setApplied(null);
-      setTab('discover');
+      navigate('/');
       setError('');
       setMessage('');
       setDetailEvent(null);
@@ -152,6 +157,36 @@ export default function App() {
     if (user) void load(applied);
   }, [user, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const detailMatch = path.match(/^\/events\/(\d+)$/);
+  const bookMatch = path.match(/^\/events\/(\d+)\/book$/);
+  const bookingDetailMatch = path.match(/^\/bookings\/(\d+)$/);
+
+  useEffect(() => {
+    if (!user) return;
+    if (detailMatch) {
+      setDetailEvent(events.find((event) => event.id === Number(detailMatch[1])) ?? null);
+    } else if (!bookMatch) {
+      setDetailEvent(null);
+    }
+    if (!bookMatch) {
+      setSeatEvent(null);
+      setBookingEvent(null);
+    }
+    setViewBookingId(bookingDetailMatch ? Number(bookingDetailMatch[1]) : null);
+  }, [path, events, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!user || !bookMatch) {
+      bookPathRef.current = '';
+      return;
+    }
+    if (bookPathRef.current === path) return;
+    const event = events.find((item) => item.id === Number(bookMatch[1]));
+    if (!event) return;
+    bookPathRef.current = path;
+    void openBooking(event);
+  }, [path, events, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     try {
       localStorage.setItem('eventflow_saved', JSON.stringify(savedIds));
@@ -162,7 +197,7 @@ export default function App() {
 
   function handleAuthenticated(nextUser: User) {
     setApplied(null);
-    setTab('discover');
+    navigate('/');
     setMessage('');
     setError('');
     setUser(nextUser);
@@ -178,7 +213,7 @@ export default function App() {
     setEvents([]);
     setBookings([]);
     setApplied(null);
-    setTab('discover');
+    navigate('/');
     setMessage('');
     setError('');
     setDetailEvent(null);
@@ -219,11 +254,15 @@ export default function App() {
   }
 
   function openTab(next: Tab) {
-    setTab(next);
     if (next === 'manage') {
+      navigate('/manage');
       void load(null);
       void loadAdminOverview();
-    } else if (next === 'discover') {
+    } else if (next === 'bookings') {
+      navigate('/bookings');
+      void load(applied);
+    } else {
+      navigate('/');
       void load(applied);
     }
   }
@@ -241,6 +280,7 @@ export default function App() {
       setConfirmation({ booking, event });
       setBookingEvent(null);
       setMessage('');
+      navigate(`/events/${event.id}`);
       await load(applied);
     } catch (err) {
       setModalError((err as Error).message);
@@ -412,11 +452,11 @@ export default function App() {
             loading={loading}
             initialFilters={applied}
             savedIds={savedIds}
-            onBook={(event) => { void openBooking(event); }}
+            onBook={(event) => navigate(`/events/${event.id}/book`)}
             onApply={applyFilters}
             onReset={resetFilters}
             onToggleSave={toggleSave}
-            onDetails={(event) => setDetailEvent(event)}
+            onDetails={(event) => navigate(`/events/${event.id}`)}
           />
         )}
 
@@ -426,7 +466,7 @@ export default function App() {
             loading={loading}
             busy={busy}
             onCancel={cancelBooking}
-            onView={(booking) => setViewBookingId(booking.id)}
+            onView={(booking) => navigate(`/bookings/${booking.id}`)}
             onExplore={() => openTab('discover')}
           />
         )}
@@ -471,7 +511,7 @@ export default function App() {
           event={bookingEvent}
           busy={busy}
           error={modalError}
-          onClose={() => { setBookingEvent(null); setModalError(''); }}
+          onClose={() => { navigate(`/events/${bookingEvent.id}`); setModalError(''); }}
           onConfirm={confirmBooking}
         />
       )}
@@ -514,11 +554,10 @@ export default function App() {
           event={detailEvent}
           saved={savedIds.includes(detailEvent.id)}
           onToggleSave={toggleSave}
-          onClose={() => setDetailEvent(null)}
+          onClose={() => navigate('/')}
           onBook={() => {
             setModalError('');
-            setDetailEvent(null);
-            void openBooking(detailEvent);
+            navigate(`/events/${detailEvent.id}/book`);
           }}
         />
       )}
@@ -529,11 +568,10 @@ export default function App() {
           event={seatEvent}
           saved={savedIds.includes(seatEvent.id)}
           onToggleSave={toggleSave}
-          onClose={() => { setSeatEvent(null); setModalError(''); }}
+          onClose={() => { navigate(`/events/${seatEvent.id}`); setModalError(''); }}
           onBooked={() => { void load(applied); }}
           onViewBookings={() => {
-            setSeatEvent(null);
-            openTab('bookings');
+            navigate('/bookings');
           }}
         />
       )}
@@ -543,9 +581,9 @@ export default function App() {
           key={viewBookingId}
           bookingId={viewBookingId}
           busy={busy}
-          onClose={() => setViewBookingId(null)}
+          onClose={() => navigate('/bookings')}
           onCancel={(booking) => {
-            setViewBookingId(null);
+            navigate('/bookings');
             void cancelBooking(booking);
           }}
         />
@@ -555,10 +593,10 @@ export default function App() {
         <BookingConfirmationModal
           event={confirmation.event}
           booking={confirmation.booking}
-          onClose={() => setConfirmation(null)}
+          onClose={() => { setConfirmation(null); navigate('/bookings'); }}
           onViewBookings={() => {
             setConfirmation(null);
-            openTab('bookings');
+            navigate('/bookings');
           }}
         />
       )}

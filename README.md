@@ -211,7 +211,7 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
 - **Database:** PostgreSQL (Docker Compose) or SQLite (local quick start)
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, lucide-react
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, lucide-react, React Router
 - **Tests:** pytest + FastAPI TestClient, Vitest, React Testing Library
 - **DevOps:** Docker Compose, GitHub Actions
 
@@ -305,6 +305,24 @@ cd backend
 
 It rebuilds every demo table, recreates the demo accounts, and creates standing
 room, straight-row conference/workshop, curved theatre, circular stadium and half-circle comedy examples.
+
+## Routing
+
+EventFlow uses real URL routes with React Router, so the browser Back button behaves like a normal
+website instead of leaving the app:
+
+| Route | Screen |
+| --- | --- |
+| `/` | Discover |
+| `/events/:id` | Event detail |
+| `/events/:id/book` | Showtime / party / seats / checkout |
+| `/bookings` | My Bookings |
+| `/bookings/:id` | Booking details and tickets |
+| `/manage` | Admin workspace |
+
+Back from a booking flow returns to the event; Back from an event returns to Discover. The
+production container serves the SPA fallback, so deep links such as `/events/4` and `/bookings`
+work on refresh.
 
 ## Run 24/7
 
