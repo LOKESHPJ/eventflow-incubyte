@@ -116,7 +116,7 @@ def get_seatmap(db: Session, show_id: int) -> dict:
             "section_id": section.id,
             "section_name": section.name,
             "section_code": section.code,
-            "tier": section.tier,
+            "tier": seat.price_tier or section.tier,
             "row_label": seat.row_label,
             "seat_number": seat.seat_number,
             "x": seat.x,
@@ -168,7 +168,7 @@ def _hold_out(db: Session, hold: models.SeatHold) -> dict:
             "seat_id": seat.id,
             "seat_label": _seat_label(section, seat),
             "section_name": section.name,
-            "tier": section.tier,
+            "tier": seat.price_tier or section.tier,
             "row_label": seat.row_label,
             "seat_number": seat.seat_number,
             "price_cents": item.price_cents,
@@ -487,14 +487,14 @@ def recommend_seats(db: Session, show_id: int, tickets: int, tier: str | None = 
     if preference == "accessible":
         rows = [row for row in rows if row[1].kind == "accessible"]
     if tier:
-        rows = [row for row in rows if row[2].tier.upper() == tier.upper()]
+        rows = [row for row in rows if (row[1].price_tier or row[2].tier).upper() == tier.upper()]
 
     groups: dict[tuple[int, str], list] = {}
     for row in rows:
         _, seat, section = row
         groups.setdefault((section.id, seat.row_label), []).append(row)
 
-    tier_weight = {"VIP": 300, "PREMIUM": 200, "REGULAR": 100, "ACCESSIBLE": 60}
+    tier_weight = {"VIP": 300, "PREMIUM": 200, "REGULAR": 100, "ECONOMY": 70, "ACCESSIBLE": 60}
     candidates = []
     for (section_id, row_label), group in groups.items():
         aisle = aisle_numbers.get((section_id, row_label), set())
@@ -515,6 +515,7 @@ def recommend_seats(db: Session, show_id: int, tickets: int, tier: str | None = 
 
     best = max(candidates, key=lambda candidate: candidate["score"])
     section = best["section"]
+    seat_tier = best["rows"][0][1].price_tier or section.tier
     labels = [_seat_label(item[2], item[1]) for item in best["rows"]]
     total_cents = sum(item[0].price_cents for item in best["rows"])
     avg_view = sum(item[1].view_score for item in best["rows"]) / tickets
@@ -529,7 +530,7 @@ def recommend_seats(db: Session, show_id: int, tickets: int, tier: str | None = 
     elif preference == "accessible":
         reason = f"{tickets} accessible {seat_word} in {section.name}, with step-free access."
     else:
-        reason = f"{tickets} consecutive {seat_word} in {section.name} ({section.tier}), close to the stage and centre."
+        reason = f"{tickets} consecutive {seat_word} in {section.name} ({seat_tier}), close to the stage and centre."
     if best["orphan"]:
         reason += " This also avoids leaving a single orphan seat."
 
@@ -538,7 +539,7 @@ def recommend_seats(db: Session, show_id: int, tickets: int, tier: str | None = 
         "labels": labels,
         "reason": reason,
         "total_cents": total_cents,
-        "tier": section.tier,
+        "tier": seat_tier,
         "preference": preference,
     }
 
@@ -548,6 +549,7 @@ def _windows(run: list, tickets: int, tier_weight: dict[str, int], preference: s
     for index in range(0, len(run) - tickets + 1):
         window = run[index:index + tickets]
         section = window[0][2]
+        tier = (window[0][1].price_tier or section.tier).upper()
         avg_x = sum(item[1].x for item in window) / tickets
         avg_y = sum(item[1].y for item in window) / tickets
         avg_view = sum(item[1].view_score for item in window) / tickets
@@ -555,14 +557,14 @@ def _windows(run: list, tickets: int, tier_weight: dict[str, int], preference: s
         aisle = any(item[1].seat_number in aisle_numbers for item in window)
         orphan = index == 1 or index + tickets == len(run) - 1
         if preference == "view":
-            score = avg_view * 160 + tier_weight.get(section.tier.upper(), 80) * 0.05 - avg_y / 5 - abs(avg_x - 400) / 8 - (45 if orphan else 0)
+            score = avg_view * 160 + tier_weight.get(tier, 80) * 0.05 - avg_y / 5 - abs(avg_x - 400) / 8 - (45 if orphan else 0)
         elif preference == "aisle":
-            score = (260 if aisle else 0) + avg_view * 30 + tier_weight.get(section.tier.upper(), 80) * 0.15 - abs(avg_x - 400) / 10 - avg_y / 12 - (45 if orphan else 0)
+            score = (260 if aisle else 0) + avg_view * 30 + tier_weight.get(tier, 80) * 0.15 - abs(avg_x - 400) / 10 - avg_y / 12 - (45 if orphan else 0)
         elif preference == "budget":
             score = -total_cents / 1000 + avg_view * 12 - abs(avg_x - 400) / 14 - (35 if orphan else 0)
         else:
             score = (
-                tier_weight.get(section.tier.upper(), 80)
+                tier_weight.get(tier, 80)
                 + avg_view * 20
                 - abs(avg_x - 400) / 5
                 - avg_y / 10

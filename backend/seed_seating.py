@@ -19,6 +19,7 @@ from app.database import Base, SessionLocal, engine
 from app.security import hash_password
 from app.services.venues import create_reserved_show
 
+Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
 
 EVENTS = [
