@@ -46,8 +46,8 @@ Applying a venue filter and then opening **Manage** showed only the filtered eve
 
 The original history had one test-first commit and a lot of code-first ones. That is not what the assessment asks for. I replayed the work as feature slices where each `test:` commit is executable and red, and the next `feat:` commit turns it green. I verified this by checking out commits in isolated worktrees:
 
-- `710ad07` → 8 failed, 10 passed
-- `8080e24` → 18 passed
+- `c74da4e` → 8 failed, 10 passed
+- `0c194e5` → 18 passed
 
 The same pattern holds for auth, search, booking, cancellation, details/UTC and the frontend helpers. Refactors follow green states, not red ones.
 

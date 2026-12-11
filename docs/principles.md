@@ -104,7 +104,7 @@ per turn. The workflow is ready for it.
 
 **Where to look**
 
-- Commits `f115bd0`, `9e0d1af`, `c9206d5` — behaviour-preserving refactors.
+- Commits `4c6cee7`, `78dfaa8`, `cba01cd` — behaviour-preserving refactors.
 - [`architecture.md`](architecture.md#key-decisions) — decisions and trade-offs.
 - [`engineering-journal.md`](engineering-journal.md) — dated log and next steps.
 

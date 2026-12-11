@@ -18,12 +18,12 @@ REPO = Path(__file__).resolve().parents[1]
 
 # name, red commit, expected red failures, expected red passes, green commit, expected green passes
 PAIRS = [
-    ("Authentication", "99fcac9", 6, 4, "f2c4f6f", 10),
-    ("Event management", "710ad07", 8, 10, "8080e24", 18),
-    ("Search", "92d358b", 2, 18, "3e777d6", 20),
-    ("Booking", "8d87706", 7, 20, "2d1427f", 27),
-    ("Cancellation", "4ad1715", 3, 27, "109dc95", 30),
-    ("Booking details + UTC", "b0274e3", 2, 30, "6a26597", 32),
+    ("Authentication", "de96c81", 6, 4, "98444a3", 10),
+    ("Event management", "c74da4e", 8, 10, "0c194e5", 18),
+    ("Search", "7ea16c2", 2, 18, "86c2b86", 20),
+    ("Booking", "4c7468c", 7, 20, "5ed5b96", 27),
+    ("Cancellation", "0464feb", 3, 27, "6ad377b", 30),
+    ("Booking details + UTC", "d24e7cf", 2, 30, "4c57496", 32),
 ]
 
 PASSED = re.compile(r"(\d+) passed")

@@ -9,21 +9,21 @@ receipt. Every count was produced by checking out the commit in an isolated work
 
 | Slice | Red commit | Red result | Green commit | Green result | Refactor |
 | --- | --- | --- | --- | --- | --- |
-| Authentication | `99fcac9` | 6 failed, 4 passed | `f2c4f6f` | 10 passed | `f115bd0` |
-| Event management | `710ad07` | 8 failed, 10 passed | `8080e24` | 18 passed | `9e0d1af` |
-| Search | `92d358b` | 2 failed, 18 passed | `3e777d6` | 20 passed | — |
-| Booking | `8d87706` | 7 failed, 20 passed | `2d1427f` | 27 passed | — |
-| Cancellation | `4ad1715` | 3 failed, 27 passed | `109dc95` | 30 passed | — |
-| Booking details + UTC | `b0274e3` | 2 failed, 30 passed | `6a26597` | 32 passed | `c9206d5` |
-| Frontend helpers | `89e15b7` | module missing | `45c32eb` | 3 passed | — |
-| Event-view helpers | `cfbed67` | module missing | `d8e171a` | 9 passed | — |
-| Date + calendar helpers | `cf87e06` | module missing | `7e4cc35` | 21 passed | — |
+| Authentication | `de96c81` | 6 failed, 4 passed | `98444a3` | 10 passed | `4c6cee7` |
+| Event management | `c74da4e` | 8 failed, 10 passed | `0c194e5` | 18 passed | `78dfaa8` |
+| Search | `7ea16c2` | 2 failed, 18 passed | `86c2b86` | 20 passed | — |
+| Booking | `4c7468c` | 7 failed, 20 passed | `5ed5b96` | 27 passed | — |
+| Cancellation | `0464feb` | 3 failed, 27 passed | `6ad377b` | 30 passed | — |
+| Booking details + UTC | `d24e7cf` | 2 failed, 30 passed | `4c57496` | 32 passed | `cba01cd` |
+| Frontend helpers | `3ca342c` | module missing | `8f0b356` | 3 passed | — |
+| Event-view helpers | `77ba7d3` | module missing | `ab6ac60` | 9 passed | — |
+| Date + calendar helpers | `5048579` | module missing | `f45dd6f` | 21 passed | — |
 
 The backend refactors are real behaviour-preserving changes:
 
-- `f115bd0` — one `normalize_email` instead of duplicated lowercase logic.
-- `9e0d1af` — one `get_event_or_404` instead of three repeated lookups.
-- `c9206d5` — one `as_utc` in `app/timeutils.py` instead of duplicated timezone code.
+- `4c6cee7` — one `normalize_email` instead of duplicated lowercase logic.
+- `78dfaa8` — one `get_event_or_404` instead of three repeated lookups.
+- `cba01cd` — one `as_utc` in `app/timeutils.py` instead of duplicated timezone code.
 
 ## Verify it yourself
 
@@ -44,10 +44,10 @@ what this document claims.
 Manual spot check:
 
 ```bash
-git worktree add --detach /tmp/red 710ad07
+git worktree add --detach /tmp/red c74da4e
 cd /tmp/red/backend && pytest -q      # 8 failed, 10 passed
 
-git worktree add --detach /tmp/green 8080e24
+git worktree add --detach /tmp/green 0c194e5
 cd /tmp/green/backend && pytest -q    # 18 passed
 ```
 

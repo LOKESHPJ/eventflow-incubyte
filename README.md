@@ -64,12 +64,12 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 
 | Slice | Red commit | Red result | Green commit | Green result |
 | --- | --- | --- | --- | --- |
-| Authentication | `99fcac9` | 6 failed | `f2c4f6f` | 10 passed |
-| Event management | `710ad07` | 8 failed | `8080e24` | 18 passed |
-| Search | `92d358b` | 2 failed | `3e777d6` | 20 passed |
-| Booking | `8d87706` | 7 failed | `2d1427f` | 27 passed |
-| Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
-| Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
+| Authentication | `de96c81` | 6 failed | `98444a3` | 10 passed |
+| Event management | `c74da4e` | 8 failed | `0c194e5` | 18 passed |
+| Search | `7ea16c2` | 2 failed | `86c2b86` | 20 passed |
+| Booking | `4c7468c` | 7 failed | `5ed5b96` | 27 passed |
+| Cancellation | `0464feb` | 3 failed | `6ad377b` | 30 passed |
+| Details + UTC | `d24e7cf` | 2 failed | `4c57496` | 32 passed |
 
 Frontend helpers follow the same red → green pattern and end at 30 passing tests.
 
