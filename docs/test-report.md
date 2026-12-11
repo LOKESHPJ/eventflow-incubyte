@@ -1,4 +1,4 @@
-# Test Report
+﻿# Test Report
 
 **Date:** 11 December 2026
 **Environment:** Windows, Python 3.12.10, pytest 8.3.4, Node 24, Vitest 5.1.2
@@ -10,7 +10,7 @@ cd backend
 pytest -v --cov=app --cov-report=term-missing
 ```
 
-**Result:** 47 passed, 1 warning (third-party Starlette deprecation), 40.90s.
+**Result:** 52 passed, 1 warning (third-party Starlette deprecation), 42.44s.
 Raw output: [test-output.txt](test-output.txt).
 
 ### Coverage
@@ -28,13 +28,13 @@ Raw output: [test-output.txt](test-output.txt).
 | app/routers/events.py | 64 | 1 | 98% |
 | app/routers/operations.py | 18 | 0 | 100% |
 | app/routers/seating.py | 39 | 2 | 95% |
-| app/schemas.py | 161 | 0 | 100% |
+| app/schemas.py | 163 | 0 | 100% |
 | app/security.py | 17 | 0 | 100% |
-| app/services/seating.py | 310 | 63 | 80% |
-| app/services/venues.py | 56 | 5 | 91% |
+| app/services/seating.py | 312 | 63 | 80% |
+| app/services/venues.py | 117 | 5 | 96% |
 | app/timeutils.py | 5 | 0 | 100% |
 | app/version.py | 1 | 0 | 100% |
-| **Total** | **991** | **74** | **93%** |
+| **Total** | **1056** | **74** | **93%** |
 
 ### What is covered
 
@@ -48,7 +48,8 @@ Raw output: [test-output.txt](test-output.txt).
 | Cancellation | seat restoration, double cancel rejected, another user forbidden, cancellation after start rejected |
 | Reserved seating | show list and seat map auth, section/tier/price payload, hold creation, duplicate and invalid seats, expired hold release, confirmation creates items and tickets, failed checkout release, cancellation releases seats and tickets, recommendations, general-admission compatibility, owner-only booking details and tickets |
 | Smart Match | Together, Best view, Aisle, Budget and Accessible preferences; explained reasons; invalid preference rejected |
-| Admin publishing | admin-only show creation, full 144-seat layout, duplicate show rejected, unknown layout rejected, legacy booking blocked for reserved events |
+| Admin publishing | admin-only show creation, full 144-seat theatre layout, duplicate show rejected, unknown layout rejected, legacy booking blocked for reserved events |
+| Venue layouts | theatre 144 straight-row seats, workshop 70 table seats, stadium 196 circular-bowl seats, comedy 66 half-circle seats, standing room with no seat map and general-admission booking |
 | Concurrency | atomic hold update, one-time hold claim, seat transition to booked, row-count conflicts, idempotent confirmation |
 
 ## Frontend
@@ -90,7 +91,7 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Create an event in the admin UI, edit its price, add seats and delete it.
 - [x] Confirm event times display correctly in the local timezone (UTC stored, local rendered).
 - [x] Confirm category chips, sorting and countdown labels update the lineup.
-- [x] Confirm date tabs narrow the calendar and “Show all dates” restores it.
+- [x] Confirm date tabs narrow the calendar and â€œShow all datesâ€ restores it.
 - [x] Confirm event details open, saving toggles, and the Saved filter shows the saved event.
 - [x] Confirm checkout shows trust signals and a confirmation receipt with reference.
 - [x] Confirm the calendar export button produces an `.ics` file.
@@ -101,3 +102,9 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Hold the seats, watch the server countdown, pay with the simulated provider, and receive one ticket code per seat.
 - [x] Open the booking in My bookings; confirm the per-seat tickets and owner-only detail modal.
 - [x] Confirm no browser console errors during these flows.
+- [x] Open Dj vibes and Aurora Nights; confirm standing-room events skip the seat map and go from party size to general-admission checkout.
+- [x] Open Cloud Native Summit, The Last Act and Ceramics Lab; confirm straight-row theatre/workshop maps.
+- [x] Open Mumbai Derby; confirm the circular stadium bowl, central field and tier legend.
+- [x] Open Laugh Riot; confirm the half-circle comedy layout, curved stage and tier legend.
+- [x] Confirm circular maps no longer overlap the field/stage or stack tier labels on top of seats.
+

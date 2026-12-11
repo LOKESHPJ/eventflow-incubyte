@@ -6,7 +6,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-82%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 ![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
@@ -31,6 +31,9 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 - **Reserved seating is party-first, not clone-first.** Pick a showtime, choose the party size,
   then let Smart Match rank seats by Together, Best view, Aisle, Budget or Accessible — every pick
   comes with a plain-language reason and a seat story.
+- **The layout follows the room.** Party and music events are standing room with no seat map;
+  theatre, conference and workshop events use straight rows; sports uses a circular stadium bowl;
+  comedy uses a half-circle. The same booking flow adapts to each.
 - **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
   confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs and
   the reserved-seating comparison are in [the market scan](docs/market-analysis.md).
@@ -91,8 +94,9 @@ another implementation:
 git switch test/party-first-seating
 ```
 
-All four demo events are seeded with reserved shows, so every event opens the showtime → party
-size → seat map flow.
+All eight demo events are seeded with the right layout, so every event opens the showtime → party
+size flow. Standing-room events skip the seat map; seated events open their theatre, workshop,
+stadium or comedy map.
 
 ## Screenshots
 
@@ -124,6 +128,18 @@ size → seat map flow.
 | --- | --- |
 | ![Reserved booking confirmation](docs/screenshots/13-confirmation.jpeg) | ![Booking details with one ticket code per seat](docs/screenshots/14-tickets.jpeg) |
 
+| Standing room · party size | Standing room · checkout |
+| --- | --- |
+| ![Standing room ticket picker](docs/screenshots/15-standing-tickets.jpeg) | ![Standing room checkout](docs/screenshots/16-standing-checkout.jpeg) |
+
+| Stadium · circular bowl | Comedy · half circle |
+| --- | --- |
+| ![Circular stadium seat map](docs/screenshots/17-stadium.jpeg) | ![Half-circle comedy seat map](docs/screenshots/18-comedy.jpeg) |
+
+| Workshop · straight rows | Theatre · straight rows |
+| --- | --- |
+| ![Workshop straight-row seat map](docs/screenshots/19-workshop.jpeg) | ![Theatre straight-row seat map](docs/screenshots/20-theatre.jpeg) |
+
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
@@ -154,15 +170,19 @@ size → seat map flow.
 
 ### Reserved seating
 - Pick a date and venue showtime, then choose the party size **before** the seat map.
-- Interactive map with sections, row letters, aisle-split blocks, tier prices, accessible seats and
-  Available / Sold / Smart pick / Selected states.
+- **Standing room** events skip the seat map and go straight to general-admission checkout.
+- **Theatre, conference and workshop** events use straight rows with aisle splits.
+- **Sports** events use a circular stadium bowl around a central field.
+- **Comedy** events use a half-circle facing the stage.
+- Interactive map with row letters, tier prices, accessible seats and Available / Sold / Smart pick /
+  Selected states.
 - Smart Match ranks consecutive groups by **Together**, **Best view**, **Aisle**, **Budget** or
   **Accessible**, and explains the recommendation.
 - Seat story shows the section, row, view score and whether the group is side by side.
 - Server-enforced 10-minute holds with a visible countdown, release, expiry and idempotent
   confirmation.
 - One unique ticket code per seat, with owner-only booking details and ticket lookup.
-- Admins can publish a reserved show with a complete venue map from the Manage tab.
+- Admins can publish a reserved or standing show with the chosen layout from the Manage tab.
 
 ### Bookings
 - Book a whole number of tickets (`>= 1`) without exceeding available seats.
@@ -186,6 +206,18 @@ For SQLite from `backend/`:
 ```bash
 python -c "import sqlite3; c=sqlite3.connect('eventflow.db'); c.execute(\"UPDATE users SET role='admin' WHERE email='admin@example.com'\"); c.commit()"
 ```
+
+### Demo layout seed
+
+Rebuild the eight-event demo catalogue with every venue layout:
+
+```bash
+cd backend
+.venv\Scripts\python.exe seed_seating.py
+```
+
+It preserves accounts but resets demo events, shows, holds and bookings. The seed creates standing
+room, straight-row theatre/workshop, circular stadium and half-circle comedy examples.
 
 ## Run locally (SQLite)
 

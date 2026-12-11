@@ -55,6 +55,22 @@ quantity-before-map pattern.
 | Transparent all-in pricing, no fake fees | Summary, checkout, `price-lines` |
 | Saved events and mobile-friendly flow | `savedIds`, responsive CSS |
 
+### Layout grammar: the room decides the map
+
+The booking flow stays the same, but the map is not forced into one shape:
+
+| Room / category | Layout | Behaviour |
+| --- | --- | --- |
+| Party, music, standing shows | **Standing room** | No seat map. Party size → general-admission checkout. |
+| Conference, theatre, workshop | **Straight rows** | Row letters, centre aisle, tier price labels. |
+| Sports | **Circular stadium bowl** | Concentric rings around a central field, with a tier legend. |
+| Comedy | **Half circle** | Arc rows facing a curved stage, with a tier legend. |
+
+This is deliberate. A standing-room gig with a fake seat grid is dishonest; a stadium forced into
+straight rows is unusable. EventFlow keeps the same showtime → party size → checkout contract and
+lets the venue layout change underneath it. The backend layout keys are `standing`, `theatre`,
+`workshop`, `stadium` and `comedy`.
+
 ## 3. The unique EventFlow model: party-first, preference-led seating
 
 Most platforms optimise for **“which seat is popular?”** or **“which listing is the best deal?”**.
@@ -112,6 +128,7 @@ display only.
 | --- | --- | --- | --- | --- |
 | Quantity before map | Yes | Yes | Varies | **Yes** |
 | Exact seat map | Yes | Yes | Yes | **Yes** |
+| Layout adapts to the room | Mostly cinema screens | Venue-specific | Venue-specific | **Yes — standing, straight rows, circular bowl, half-circle** |
 | Aisle-aware map | Yes | Yes | Yes | **Yes** |
 | Price tiers | Yes | Yes | Yes | **Yes** |
 | Accessible seats | Yes | Yes | Yes | **Yes** |
