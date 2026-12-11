@@ -1,8 +1,13 @@
+import os
 import time
 import uuid
 
-from fastapi import FastAPI, Request
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import CORS_ORIGINS
 from .database import Base, engine
@@ -59,3 +64,20 @@ app.include_router(auth.router)
 app.include_router(events.router)
 app.include_router(bookings.router)
 app.include_router(seating.router)
+
+# Production image: FastAPI serves the built React app from the same origin.
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+SERVE_STATIC = os.getenv("SERVE_STATIC", "1") == "1"
+if SERVE_STATIC and STATIC_DIR.exists():
+    assets_dir = STATIC_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        target = STATIC_DIR / full_path
+        if full_path and target.is_file():
+            return FileResponse(target)
+        return FileResponse(STATIC_DIR / "index.html")

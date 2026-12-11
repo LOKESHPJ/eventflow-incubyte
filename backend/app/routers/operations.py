@@ -1,4 +1,8 @@
+import os
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from ..database import engine
@@ -7,10 +11,15 @@ from ..version import __version__
 
 router = APIRouter(tags=["Operations"])
 
+STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
+
 
 @router.get("/", include_in_schema=False)
 def root():
-    """Small service index for humans and uptime checks."""
+    """Serve the built SPA when present, otherwise return the API index."""
+    index = STATIC_DIR / "index.html"
+    if os.getenv("SERVE_STATIC", "1") == "1" and index.exists():
+        return FileResponse(index)
     return {
         "service": "eventflow-api",
         "version": __version__,
