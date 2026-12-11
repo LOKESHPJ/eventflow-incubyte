@@ -8,6 +8,7 @@
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
+![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
 **A production-minded event ticket booking platform built for the Incubyte TDD kata — and built to
 be inspected, not just demoed.**
@@ -39,6 +40,29 @@ dialogs, operational endpoints and a candid record of how AI was used.
 | 2 minutes | `git log --oneline` — alternating `test:` / `feat:` / `refactor:` commits |
 | 5 minutes | [Assessment compliance](docs/assessment-compliance.md) and [architecture](docs/architecture.md) |
 | 10 minutes | [How I worked with AI](docs/ai-collaboration.md) and the [interview guide](docs/interview-guide.md) |
+
+<details>
+<summary><strong>See the red → green receipt (12 verified commit states)</strong></summary>
+
+| Slice | Red commit | Red result | Green commit | Green result |
+| --- | --- | --- | --- | --- |
+| Authentication | `99fcac9` | 6 failed | `f2c4f6f` | 10 passed |
+| Event management | `710ad07` | 8 failed | `8080e24` | 18 passed |
+| Search | `92d358b` | 2 failed | `3e777d6` | 20 passed |
+| Booking | `8d87706` | 7 failed | `2d1427f` | 27 passed |
+| Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
+| Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
+
+Run the verifier yourself:
+
+```bash
+backend\.venv\Scripts\python.exe scripts\verify_tdd.py
+# 12/12 commit states matched the documented history
+```
+
+Full table and manual commands: [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
+
+</details>
 
 Every requirement in the brief is tracked in
 [docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
@@ -140,10 +164,14 @@ Open the Vite URL (default <http://localhost:5173>). The UI expects the API at
 cd backend
 pytest -q --cov=app --cov-report=term-missing
 
-# Frontend — formatting and cancellation rules
+# Frontend — formatting, sorting, countdowns and cancellation rules
 cd frontend
 npm test
 npm run build
+
+# Prove the red/green history (12 commit states)
+cd ..
+backend\.venv\Scripts\python.exe scripts\verify_tdd.py
 ```
 
 Full results: [docs/test-report.md](docs/test-report.md).
@@ -214,11 +242,17 @@ docs/
   screenshots/       # final application screenshots
   architecture.md    # diagrams, decisions and trade-offs
   assessment-compliance.md  # every brief requirement -> evidence
+  tdd-evidence.md    # red/green commit table and verifier
+  principles.md      # six principles mapped to evidence
+  feedback-log.md    # feedback received and the change it caused
   ai-collaboration.md # how AI was used, rejected and verified
   engineering-journal.md # dated build log and next steps
   interview-guide.md # likely questions mapped to evidence
   test-report.md     # test results and coverage
   test-output.txt    # raw pytest output
+scripts/
+  verify_tdd.py      # checks out red/green commits and verifies them
+CONTRIBUTING.md      # commit, review, pairing and AI workflow
 prompts/             # exported AI session history
 ```
 
@@ -258,23 +292,18 @@ client exists and pass with the SPA commit.
 You can inspect the pattern with `git log --oneline` or check out any `test:` commit and run the
 suite to see the red state.
 
-## The six guiding principles in practice
+## The six guiding principles
 
-- **Relentless Pursuit of Quality with Pragmatism** — every business rule has a test, coverage is
-  99%, and the booking rule uses one correct conditional `UPDATE` instead of unnecessary locking.
-- **Extreme Ownership** — explicit error codes, health/readiness probes, request IDs, security
-  headers, documented limitations and a runbook.
-- **Proactive Collaboration** — a complete README, architecture diagrams, API table, PR template,
-  CI workflow and small reviewable commits.
-- **Active Pursuit of Mastery** — typed contracts across the stack, atomic SQL, JWT auth, responsive
-  design, browser-driven verification and a documented list of future improvements.
-- **Give, Invite, and Act on Feedback** — the assessment feedback was acted on directly (admin UI,
-  filters, booking dialog, cancellation rules, screenshots, test report, AI history).
-- **Create Ecstatic Customers** — transparent availability, clear totals, friendly empty states,
-  keyboard-accessible dialogs and cancellation only when it is genuinely possible.
+| Principle | Evidence in this repository |
+| --- | --- |
+| **Relentless Pursuit of Quality with Pragmatism**<br>*High standards, without analysis paralysis.* | Executable red→green history, 32 tests at 99%, one correct conditional seat update |
+| **Extreme Ownership**<br>*Pick it up, own it to production, including when it breaks.* | Health/readiness probes, request IDs, security headers, runbook, documented limits |
+| **Proactive Collaboration**<br>*Remote work is a team sport. We pair every day.* | Small reviewable commits, `CONTRIBUTING.md`, PR template, issue forms |
+| **Active Pursuit of Mastery**<br>*Learn the rules, bend them, then master them.* | Refactor commits, architecture diagrams, engineering journal, future work |
+| **Give, Invite, and Act on Feedback**<br>*Feedback happens daily, not once a year in a review.* | `docs/feedback-log.md` with real findings and the change each caused |
+| **Create Ecstatic Customers**<br>*Our first client from 2020 is still with us.* | Quick filters, countdowns, clear totals, accessible dialogs, screenshots |
 
-The detailed evidence for each principle is in
-[docs/assessment-compliance.md](docs/assessment-compliance.md#7-incubytes-six-guiding-principles--evidence-in-this-repository).
+Full evidence and a per-principle verification map: [docs/principles.md](docs/principles.md).
 
 ## My AI Usage
 
