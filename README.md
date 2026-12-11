@@ -81,6 +81,19 @@ Every requirement in the brief is tracked in
 [docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
 principles. Design decisions are documented in [docs/architecture.md](docs/architecture.md).
 
+### Preserved seating reference
+
+The complete party-first reserved-seating version is kept locally as the
+`test/party-first-seating` branch and the `v1.7.0-seating` tag. To return to it before trying
+another implementation:
+
+```bash
+git switch test/party-first-seating
+```
+
+All four demo events are seeded with reserved shows, so every event opens the showtime → party
+size → seat map flow.
+
 ## Screenshots
 
 | Sign in | Discover and filter |
