@@ -15,12 +15,12 @@ const EMPTY_FILTERS: Filters = {
 };
 
 const CATEGORY_CARDS = [
-  { name: 'Live music', image: '/categories/live-music.jpg' },
-  { name: 'Big ideas', image: '/categories/big-ideas.jpg' },
-  { name: 'Theatre', image: '/categories/theatre.jpg' },
-  { name: 'Sports', image: '/categories/sports.jpg' },
-  { name: 'Comedy', image: '/categories/comedy.jpg' },
-  { name: 'Workshops', image: '/categories/workshops.jpg' },
+  { label: 'Live music', category: 'Music', image: '/categories/live-music.jpg' },
+  { label: 'Big ideas', category: 'Conference', image: '/categories/big-ideas.jpg' },
+  { label: 'Theatre', category: 'Theatre', image: '/categories/theatre.jpg' },
+  { label: 'Sports', category: 'Sports', image: '/categories/sports.jpg' },
+  { label: 'Comedy', category: 'Comedy', image: '/categories/comedy.jpg' },
+  { label: 'Workshops', category: 'Workshop', image: '/categories/workshops.jpg' },
 ];
 
 type Props = {
@@ -68,6 +68,13 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   );
   const featured = featuredEvent(visible);
   const seatsOnSale = visible.reduce((total, event) => total + event.seats_available, 0);
+
+  function pickCategory(category: string) {
+    setQuickCategory(category);
+    setSavedOnly(false);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('lineup')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
 
   return (
     <>
@@ -130,19 +137,33 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
         </div>
       </section>
 
-      <div className="category-marquee" aria-hidden="true">
+      <div className="category-marquee">
         <div className="category-track">
-          {[0, 1].map((group) => (
-            <div className="category-group" key={group}>
-              {CATEGORY_CARDS.map((category, index) => (
-                <figure className="category-card" key={`${group}-${category.name}`}>
-                  <img src={category.image} alt="" loading="eager" />
-                  <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
-                  <figcaption>{category.name}</figcaption>
-                </figure>
-              ))}
-            </div>
-          ))}
+          <div className="category-group">
+            {CATEGORY_CARDS.map((category, index) => (
+              <button
+                type="button"
+                className="category-card"
+                key={category.label}
+                onClick={() => pickCategory(category.category)}
+                aria-label={`Show ${category.label} events`}
+              >
+                <img src={category.image} alt="" loading="eager" />
+                <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="category-arrow"><ArrowRight size={14} /></span>
+                <span className="category-label">{category.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="category-group" aria-hidden="true">
+            {CATEGORY_CARDS.map((category, index) => (
+              <div className="category-card" key={`copy-${category.label}`}>
+                <img src={category.image} alt="" loading="eager" />
+                <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="category-label">{category.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -190,7 +211,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
         </div>
       </form>
 
-      <div className="section-heading">
+      <div className="section-heading" id="lineup">
         <div>
           <p className="eyebrow">THE LINEUP</p>
           <h2>Upcoming events <span>({visible.length})</span></h2>
