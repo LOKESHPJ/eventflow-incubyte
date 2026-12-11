@@ -47,6 +47,17 @@ flowchart LR
 | P5 Feedback | Browser checks, bugs, rewrites | [`feedback-log.md`](../feedback-log.md) |
 | P6 Ecstatic Customers | Discovery, checkout, tickets | Screenshots, live demo |
 
+## Clean Graph View
+
+For the native Obsidian graph, open [[Map/00 Map|EventFlow Map]] and set the Graph View filter to:
+
+```text
+path:"Map"
+```
+
+That view keeps only the brief, six principles, spec, tests, delivery, evidence and release. The
+full vault graph remains available when the filter is cleared.
+
 ## How to use the graph
 
 1. Open [[10-project-graph.canvas|the canvas]] in Obsidian.

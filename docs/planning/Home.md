@@ -63,9 +63,22 @@ The map of the project. Every node below is a real note with evidence behind it.
 - [Live demo](https://eventflow-incubyte.onrender.com)
 - [Repository](https://github.com/LOKESHPJ/eventflow-incubyte)
 
+## Clean graph map
+
+The full vault graph is intentionally rich. For a clean review graph, use the curated map:
+
+- [[Map/00 Map|EventFlow Map]]
+- Graph View filter: `path:"Map"`
+
+It shows only:
+
+```text
+Brief → Principles (6) → Spec → Tests → Delivery → Evidence → Release
+```
+
 ## How to use the graph
 
-1. Open **Graph View** (Ctrl+G).
-2. Start at **Home** and follow the links.
-3. The six principle nodes sit around the delivery chain.
-4. Filter by the `#project/eventflow` tag if the graph feels busy.
+1. Open **Graph View**.
+2. In **Filters**, paste `path:"Map"`.
+3. Start at **00 Map** and follow the branches.
+4. Remove the filter to explore the full vault.

@@ -23,6 +23,7 @@ Git, so the vault stays clean.
 | Note | Purpose |
 | --- | --- |
 | [[Home|Home]] | The graph hub: every spec, principle, test and evidence note |
+| [[Map/00 Map|Clean graph map]] | Curated graph used by Obsidian Graph View (`path:"Map"`) |
 | [[00-project-home|Project home]] | Status, metrics, links and a 10-minute review path |
 | [[00a-pre-project-spec|Pre-project spec]] | The project-start baseline: scope, requirements and success criteria |
 | [[01a-six-principles|Six principles]] | Incubyte’s principles mapped to requirements, tests and evidence |
