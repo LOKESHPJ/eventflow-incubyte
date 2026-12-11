@@ -14,6 +14,11 @@ type Props = {
 export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSeats, onDelete }: Props) {
   const seats = events.reduce((total, event) => total + event.seats_available, 0);
   const average = events.length ? events.reduce((total, event) => total + event.ticket_price, 0) / events.length : 0;
+  const categoryStats = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
+    counts[event.category] = (counts[event.category] ?? 0) + 1;
+    return counts;
+  }, {})).sort((a, b) => b[1] - a[1]);
+  const maxCategory = Math.max(1, ...categoryStats.map(([, count]) => count));
 
   return (
     <section className="page">
@@ -44,6 +49,22 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
           <small>per seat</small>
         </article>
       </div>
+
+      {categoryStats.length > 0 && (
+        <section className="category-mix">
+          <div className="mix-head">
+            <span>Category mix</span>
+            <span>{events.length} events</span>
+          </div>
+          {categoryStats.map(([category, count]) => (
+            <div className="mix-row" key={category}>
+              <span>{category}</span>
+              <div className="mix-bar"><i style={{ width: `${Math.round((count / maxCategory) * 100)}%` }}></i></div>
+              <b>{count}</b>
+            </div>
+          ))}
+        </section>
+      )}
 
       {loading && <p className="muted">Loading events…</p>}
 

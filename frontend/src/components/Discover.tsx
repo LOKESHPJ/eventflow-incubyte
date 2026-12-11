@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, CalendarDays, MapPin, Search, Sparkles, Ticket } from 'lucide-react';
 import type { EventItem, Filters } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
+import { availabilityLabel, countdownLabel, sortEvents, type SortKey } from '../lib/eventView';
 
 const EMPTY_FILTERS: Filters = {
   q: '',
@@ -26,20 +27,31 @@ type Props = {
 
 export default function Discover({ events, loading, initialFilters, onBook, onApply, onReset }: Props) {
   const [filters, setFilters] = useState<Filters>(() => initialFilters ?? EMPTY_FILTERS);
+  const [sort, setSort] = useState<SortKey>('soonest');
+  const [quickCategory, setQuickCategory] = useState('');
 
   const update = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
   function apply(event?: React.FormEvent) {
     event?.preventDefault();
+    setQuickCategory('');
     onApply(filters);
   }
 
   function reset() {
     setFilters(EMPTY_FILTERS);
+    setQuickCategory('');
+    setSort('soonest');
     onReset();
   }
 
-  const seatsOnSale = events.reduce((total, event) => total + event.seats_available, 0);
+  const categoryCounts = events.reduce<Record<string, number>>((counts, event) => {
+    counts[event.category] = (counts[event.category] ?? 0) + 1;
+    return counts;
+  }, {});
+  const categories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
+  const visible = sortEvents(events, sort).filter((event) => !quickCategory || event.category === quickCategory);
+  const seatsOnSale = visible.reduce((total, event) => total + event.seats_available, 0);
 
   return (
     <>
@@ -60,7 +72,7 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
           </form>
           <div className="hero-proof">
             <span className="proof-dot"></span>
-            {events.length} event{events.length === 1 ? '' : 's'} · {seatsOnSale} seats on sale
+            {visible.length} event{visible.length === 1 ? '' : 's'} · {seatsOnSale} seats on sale
           </div>
         </div>
 
@@ -136,9 +148,35 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
       <div className="section-heading">
         <div>
           <p className="eyebrow">THE LINEUP</p>
-          <h2>Upcoming events <span>({events.length})</span></h2>
+          <h2>Upcoming events <span>({visible.length})</span></h2>
         </div>
         <span className="section-note">Sorted soonest first · updated live</span>
+      </div>
+
+      <div className="quickbar">
+        <div className="quick-cats" role="group" aria-label="Filter by category">
+          <button type="button" className={!quickCategory ? 'active' : ''} onClick={() => setQuickCategory('')}>
+            All <span>{events.length}</span>
+          </button>
+          {categories.map(([category, count]) => (
+            <button
+              key={category}
+              type="button"
+              className={quickCategory === category ? 'active' : ''}
+              onClick={() => setQuickCategory(category)}
+            >
+              {category} <span>{count}</span>
+            </button>
+          ))}
+        </div>
+        <label className="sort-control">
+          Sort by
+          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+            <option value="soonest">Soonest first</option>
+            <option value="price-low">Price · low to high</option>
+            <option value="price-high">Price · high to low</option>
+          </select>
+        </label>
       </div>
 
       {loading && events.length === 0 && (
@@ -148,14 +186,15 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
       )}
 
       <div className="event-grid">
-        {events.map((event, index) => {
+        {visible.map((event, index) => {
           const soldOut = event.seats_available === 0;
           const started = hasStarted(event.starts_at);
           const disabled = soldOut || started;
           const date = dateParts(event.starts_at);
+          const spotlight = index === 0;
           return (
             <article
-              className={`event-card${soldOut ? ' is-soldout' : ''}`}
+              className={`event-card${soldOut ? ' is-soldout' : ''}${spotlight ? ' is-spotlight' : ''}`}
               key={event.id}
               style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
             >
@@ -172,13 +211,20 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
                 {soldOut && <span className="sold-stamp">Sold out</span>}
               </div>
               <div className="event-info">
-                <div className="event-date"><CalendarDays size={13} />{formatDateTime(event.starts_at)}</div>
+                <div className="event-date">
+                  <CalendarDays size={13} />
+                  {formatDateTime(event.starts_at)}
+                  <span className="countdown">{countdownLabel(event.starts_at)}</span>
+                </div>
+                {spotlight && <span className="spotlight-tag">Editor's pick</span>}
                 <h3>{event.name}</h3>
                 <p className="venue"><MapPin size={14} />{event.venue}</p>
                 <div className="event-bottom">
                   <div className="price-block">
                     <b>{money(event.ticket_price)}</b>
-                    <small>{soldOut ? 'No seats left' : `${event.seats_available} seats`}</small>
+                    <small className={!soldOut && event.seats_available <= 10 ? 'hot' : ''}>
+                      {availabilityLabel(event.seats_available)}
+                    </small>
                   </div>
                   <button className="book-btn" disabled={disabled} onClick={() => onBook(event)}>
                     {soldOut ? 'Sold out' : started ? 'Started' : 'Book now'} {!disabled && <ArrowRight size={14} />}
@@ -190,7 +236,7 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
         })}
       </div>
 
-      {!loading && events.length === 0 && (
+      {!loading && visible.length === 0 && (
         <div className="empty">
           <span className="empty-icon"><Ticket size={26} /></span>
           <h3>No events found</h3>
