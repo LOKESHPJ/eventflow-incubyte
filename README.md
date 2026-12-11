@@ -8,29 +8,29 @@
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
-![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
-![EventFlow — event ticket booking with an executable TDD history](docs/screenshots/social-preview.png)
+![EventFlow — discover, book and manage events](docs/screenshots/social-preview.png)
 
-**A production-minded event ticket booking platform built for the Incubyte TDD kata — and built to
-be inspected, not just demoed.**
+**A production-minded event ticketing product with an editorial interface, atomic seat reservation
+and a complete admin workspace.**
 
-Most kata submissions stop at CRUD. This one has an atomic seat rule, an executable
-Red → Green → Refactor history, 32 backend tests at 99% coverage, a real admin workspace, accessible
-dialogs, operational endpoints and a candid record of how AI was used.
+Discover live events, filter the lineup, save what you like, book in a dialog and manage the
+calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 
 ### Why this stands out
 
 - **The booking rule is correct under concurrency.** Seats are reserved with one conditional
   `UPDATE ... WHERE seats_available >= :tickets` and a `rowcount` check, so two users cannot take
   the last seat.
-- **The TDD history is executable.** Every `test:` commit fails when checked out; the next `feat:`
-  commit turns it green. Verified in isolated worktrees, not just claimed in a README.
-- **A real bug was found and fixed test-first.** Admin-created events shifted time zones
-  (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker. The fix is protected by a regression
-  test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
-- **The frontend is not a form dump.** Poster-style event cards, filter deck, ticket-stub bookings,
-  admin metrics, keyboard-accessible dialogs, skip link and reduced-motion support.
+- **The product surface is complete.** A featured pass, quick category filters, sorting, countdowns,
+  saved events, a full detail view and a ticket-stub booking history.
+- **A real bug was found through the UI and fixed with a regression test.** Admin-created events
+  shifted time zones (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker; the fix is protected
+  by a test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
+- **The admin workspace is real.** Create, edit and delete events, add seats, and see capacity,
+  category mix and average price at a glance.
+- **Accessible and responsive.** Keyboard-dismissable dialogs, labelled controls, a skip link,
+  visible focus rings and reduced-motion support.
 - **Operations are part of the product.** `/health`, `/ready`, request IDs, timing logs, security
   headers, CI and a written runbook.
 
@@ -39,32 +39,9 @@ dialogs, operational endpoints and a candid record of how AI was used.
 | If you have… | Look at |
 | --- | --- |
 | 30 seconds | The [screenshots](#screenshots) below |
-| 2 minutes | `git log --oneline` — alternating `test:` / `feat:` / `refactor:` commits |
-| 5 minutes | [Assessment compliance](docs/assessment-compliance.md) and [architecture](docs/architecture.md) |
-| 10 minutes | [How I worked with AI](docs/ai-collaboration.md) and the [interview guide](docs/interview-guide.md) |
-
-<details>
-<summary><strong>See the red → green receipt (12 verified commit states)</strong></summary>
-
-| Slice | Red commit | Red result | Green commit | Green result |
-| --- | --- | --- | --- | --- |
-| Authentication | `99fcac9` | 6 failed | `f2c4f6f` | 10 passed |
-| Event management | `710ad07` | 8 failed | `8080e24` | 18 passed |
-| Search | `92d358b` | 2 failed | `3e777d6` | 20 passed |
-| Booking | `8d87706` | 7 failed | `2d1427f` | 27 passed |
-| Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
-| Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
-
-Run the verifier yourself:
-
-```bash
-backend\.venv\Scripts\python.exe scripts\verify_tdd.py
-# 12/12 commit states matched the documented history
-```
-
-Full table and manual commands: [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
-
-</details>
+| 2 minutes | The feature list and [architecture](docs/architecture.md) |
+| 5 minutes | [Assessment compliance](docs/assessment-compliance.md) |
+| 10 minutes | Engineering evidence: [tests](docs/test-report.md), [TDD history](docs/tdd-evidence.md), [AI collaboration](docs/ai-collaboration.md) |
 
 Every requirement in the brief is tracked in
 [docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
@@ -296,8 +273,10 @@ booking details and UTC serialization 2 → 32. Auth, events and UTC handling al
 refactor commits. The same pattern is used for the frontend helper tests: they fail before the
 client exists and pass with the SPA commit.
 
-You can inspect the pattern with `git log --oneline` or check out any `test:` commit and run the
-suite to see the red state.
+The full commit-by-commit receipt and an executable verifier live in
+[`docs/tdd-evidence.md`](docs/tdd-evidence.md). Run
+`backend\.venv\Scripts\python.exe scripts\verify_tdd.py` to check all 12 red/green states yourself.
+This is engineering evidence, not the product surface — the screenshots above are what a user sees.
 
 ## The six guiding principles
 
