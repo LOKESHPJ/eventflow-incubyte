@@ -36,3 +36,18 @@ def book(event_id: int, payload: schemas.TicketInput, db: Session = Depends(get_
 @router.get("/bookings/me", response_model=list[schemas.BookingOut])
 def my_bookings(db: Session = Depends(get_db), user: models.User = Depends(current_user)):
     return list(db.scalars(select(models.Booking).where(models.Booking.user_id == user.id).order_by(models.Booking.booked_at.desc())))
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=schemas.BookingOut)
+def cancel_booking(booking_id: int, db: Session = Depends(get_db), user: models.User = Depends(current_user)):
+    booking = db.get(models.Booking, booking_id)
+    if not booking: raise HTTPException(status_code=404, detail="Booking not found")
+    if booking.user_id != user.id: raise HTTPException(status_code=403, detail="You can only cancel your own booking")
+    if booking.status == "cancelled": raise HTTPException(status_code=409, detail="Booking is already cancelled")
+    event = db.get(models.Event, booking.event_id)
+    if as_utc(event.starts_at) <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Bookings cannot be cancelled after the event starts")
+    booking.status = "cancelled"
+    event.seats_available += booking.tickets
+    db.commit(); db.refresh(booking)
+    return booking
