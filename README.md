@@ -33,7 +33,9 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
   comes with a plain-language reason and a seat story.
 - **The layout follows the room.** Party and music events are standing room with no seat map;
   conference and workshop events use straight rows; theatre uses a rectangular orchestra,
-  mezzanine and balcony arrangement; sports uses a circular stadium bowl; comedy uses a half-circle. The same booking flow adapts to each.
+  mezzanine and balcony arrangement; sports uses a circular stadium bowl; comedy uses a half-circle.
+- **The surface has its own signal.** Midnight glass, a live-signal hero, Flow Intelligence and
+  lime/cyan accents make EventFlow feel like a product, not a template. The same booking flow adapts to each.
 - **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
   confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs and
   the reserved-seating comparison are in [the market scan](docs/market-analysis.md).
@@ -115,6 +117,7 @@ instead of forcing every event into one grid.
 | **Straight rows** | Cloud Native Summit and Ceramics Lab use row-and-aisle maps |
 | **Position pricing** | Stadium lower bowl high → middle medium → upper low; theatre front rows high → middle medium → back low |
 | **Price display** | Event cards and event details hide ticket prices; exact seat prices appear on the seat map and summary |
+| **Future signal** | Midnight glass shell, live-signal hero, Flow Intelligence vibe matcher and neon event cards |
 | **Circular stadium** | Mumbai Derby uses concentric rings around a central field |
 | **Half-circle comedy** | Laugh Riot uses arc rows facing a curved stage |
 | **Server holds** | 10-minute holds, atomic seat updates, idempotent confirmation and one ticket code per seat |
@@ -191,6 +194,14 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 | Workshop · straight rows | Theatre · rectangular blocks |
 | --- | --- |
 | ![Workshop straight-row seat map](docs/screenshots/19-workshop.jpeg) | ![Theatre rectangular block seat map](docs/screenshots/20-theatre.jpeg) |
+
+| Future signal hero | Flow Intelligence |
+| --- | --- |
+| ![Midnight live-signal hero](docs/screenshots/21-future-hero.jpeg) | ![Flow Intelligence vibe matcher](docs/screenshots/22-future-intelligence.jpeg) |
+
+| Future event cards | Future sign-in |
+| --- | --- |
+| ![Glass event cards with neon accents](docs/screenshots/23-future-cards.jpeg) | ![Dark futuristic sign-in](docs/screenshots/24-future-auth.jpeg) |
 
 ## Stack
 
