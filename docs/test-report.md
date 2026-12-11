@@ -10,7 +10,7 @@ cd backend
 pytest -v --cov=app --cov-report=term-missing
 ```
 
-**Result:** 53 passed, 1 warning (third-party Starlette deprecation), 44.08s.
+**Result:** 53 passed, 1 warning (third-party Starlette deprecation), 49.89s.
 Raw output: [test-output.txt](test-output.txt).
 
 ### Coverage
@@ -30,11 +30,11 @@ Raw output: [test-output.txt](test-output.txt).
 | app/routers/seating.py | 39 | 2 | 95% |
 | app/schemas.py | 163 | 0 | 100% |
 | app/security.py | 17 | 0 | 100% |
-| app/services/seating.py | 312 | 63 | 80% |
-| app/services/venues.py | 137 | 5 | 96% |
+| app/services/seating.py | 314 | 63 | 80% |
+| app/services/venues.py | 143 | 5 | 97% |
 | app/timeutils.py | 5 | 0 | 100% |
 | app/version.py | 1 | 0 | 100% |
-| **Total** | **1101** | **86** | **92%** |
+| **Total** | **1111** | **86** | **92%** |
 
 ### What is covered
 
@@ -50,6 +50,7 @@ Raw output: [test-output.txt](test-output.txt).
 | Smart Match | Together, Best view, Aisle, Budget and Accessible preferences; explained reasons; invalid preference rejected |
 | Admin publishing | admin-only show creation, full 144-seat conference layout, duplicate show rejected, unknown layout rejected, legacy booking blocked for reserved events |
 | Venue layouts | theatre 228 rectangular orchestra/mezzanine/balcony seats, conference 144 straight-row seats, workshop 70 table seats, stadium 196 circular-bowl seats, comedy 66 half-circle seats, standing room with no seat map and general-admission booking |
+| Position pricing | theatre front rows high → middle medium → back low; stadium lower bowl high → middle medium → upper low; per-seat tier and price returned in the seat map, hold and summary |
 | Concurrency | atomic hold update, one-time hold claim, seat transition to booked, row-count conflicts, idempotent confirmation |
 
 ## Frontend
@@ -107,5 +108,6 @@ Performed against the running application at <http://127.0.0.1:5173> with the re
 - [x] Open Mumbai Derby; confirm the circular stadium bowl, central field and tier legend.
 - [x] Open Laugh Riot; confirm the half-circle comedy layout, curved stage and tier legend.
 - [x] Confirm circular maps no longer overlap the field/stage or stack tier labels on top of seats.
+
 
 

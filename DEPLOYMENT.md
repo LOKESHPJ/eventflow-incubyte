@@ -25,7 +25,7 @@ cd backend
 .venv\Scripts\python.exe seed_seating.py
 ```
 
-The seed preserves accounts but resets demo events, shows, holds and bookings.
+The seed rebuilds all demo tables and recreates the demo accounts.
 
 ## 24/7 public deployment — Render
 

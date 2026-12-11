@@ -113,6 +113,8 @@ instead of forcing every event into one grid.
 | **Standing room** | Dj vibes, Neon Nights Live and Aurora Nights have no seat map; they go straight to general-admission checkout |
 | **Theatre blocks** | The Last Act uses rectangular orchestra, mezzanine and balcony blocks with standard numbered seats |
 | **Straight rows** | Cloud Native Summit and Ceramics Lab use row-and-aisle maps |
+| **Position pricing** | Stadium lower bowl high → middle medium → upper low; theatre front rows high → middle medium → back low |
+| **Price display** | Event cards and event details hide ticket prices; exact seat prices appear on the seat map and summary |
 | **Circular stadium** | Mumbai Derby uses concentric rings around a central field |
 | **Half-circle comedy** | Laugh Riot uses arc rows facing a curved stage |
 | **Server holds** | 10-minute holds, atomic seat updates, idempotent confirmation and one ticket code per seat |
@@ -223,6 +225,8 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 - **Standing room** events skip the seat map and go straight to general-admission checkout.
 - **Conference and workshop** events use straight rows with aisle splits.
 - **Theatre** events use rectangular orchestra, mezzanine and balcony blocks with the same numbered seat style.
+- Prices follow position: stadium lower bowl → high, middle → medium, upper → low; theatre front rows → high, middle → medium, back → low.
+- Event cards and event details do not show ticket prices; the exact price appears on the seat map and in the summary.
 - **Sports** events use a circular stadium bowl around a central field.
 - **Comedy** events use a half-circle facing the stage.
 - Interactive map with row letters, tier prices, accessible seats and Available / Sold / Smart pick /
@@ -267,7 +271,7 @@ cd backend
 .venv\Scripts\python.exe seed_seating.py
 ```
 
-It preserves accounts but resets demo events, shows, holds and bookings. The seed creates standing
+It rebuilds every demo table, recreates the demo accounts, and creates standing
 room, straight-row conference/workshop, curved theatre, circular stadium and half-circle comedy examples.
 
 ## Run 24/7

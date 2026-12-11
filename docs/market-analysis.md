@@ -72,6 +72,17 @@ straight rows is unusable. EventFlow keeps the same showtime â†’ party size
 lets the venue layout change underneath it. The backend layout keys are `standing`, `theatre`,
 `workshop`, `stadium` and `comedy`.
 
+### Price bands follow the room
+
+Price is a property of the seat, not just the section:
+
+- **Stadium:** lower bowl high, middle bowl medium, upper bowl low.
+- **Theatre:** front/top rows high, middle rows medium, back/end rows low.
+- **Entry screens:** event cards and event details hide prices. The exact seat price appears only
+  once the user is choosing seats, then carries through the summary, hold and checkout.
+
+This keeps discovery focused on the event, while the booking step stays fully transparent.
+
 ## 3. The unique EventFlow model: party-first, preference-led seating
 
 Most platforms optimise for **â€œwhich seat is popular?â€** or **â€œwhich listing is the best deal?â€**.
