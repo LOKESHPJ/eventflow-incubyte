@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutDashboard, Ticket, Settings, XCircle } from 'lucide-react';
+import { LayoutDashboard, Moon, Sun, Ticket, Settings, XCircle } from 'lucide-react';
 import {
   clearSession,
   getStoredUser,
@@ -7,6 +7,7 @@ import {
   request,
   updateStoredUser,
   type Booking,
+  type AdminOverview,
   type EventInput,
   type EventItem,
   type Filters,
@@ -44,10 +45,13 @@ function toQuery(filters: Filters) {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(getStoredUser());
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem('eventflow_theme') === 'light' ? 'light' : 'dark'));
   const [booting, setBooting] = useState(() => !!getToken() && !getStoredUser());
   const [tab, setTab] = useState<Tab>('discover');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [adminOverview, setAdminOverview] = useState<AdminOverview | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
   const [applied, setApplied] = useState<Filters | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -89,6 +93,17 @@ export default function App() {
     }
   }, []);
 
+  const loadAdminOverview = useCallback(async () => {
+    setAdminLoading(true);
+    try {
+      setAdminOverview(await request<AdminOverview>('/api/admin/overview'));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setAdminLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!booting) return;
     request<User>('/api/auth/me')
@@ -104,9 +119,13 @@ export default function App() {
   }, [booting]);
 
   useEffect(() => {
-    document.body.classList.add('future');
-    return () => document.body.classList.remove('future');
-  }, []);
+    document.body.classList.toggle('future', theme === 'dark');
+    localStorage.setItem('eventflow_theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (user?.role === 'admin') void loadAdminOverview();
+  }, [user, loadAdminOverview]);
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -123,6 +142,7 @@ export default function App() {
       setSeatEvent(null);
       setViewBookingId(null);
       setShowEvent(null);
+      setAdminOverview(null);
     };
     window.addEventListener('eventflow:unauthorized', onUnauthorized);
     return () => window.removeEventListener('eventflow:unauthorized', onUnauthorized);
@@ -167,6 +187,7 @@ export default function App() {
     setSeatEvent(null);
     setViewBookingId(null);
     setShowEvent(null);
+    setAdminOverview(null);
   }
 
   function applyFilters(filters: Filters) {
@@ -201,6 +222,7 @@ export default function App() {
     setTab(next);
     if (next === 'manage') {
       void load(null);
+      void loadAdminOverview();
     } else if (next === 'discover') {
       void load(applied);
     }
@@ -325,7 +347,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <Auth onAuthenticated={handleAuthenticated} />;
+    return <Auth theme={theme} onToggleTheme={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')} onAuthenticated={handleAuthenticated} />;
   }
 
   return (
@@ -358,6 +380,13 @@ export default function App() {
               {user.role === 'admin' && <em>Admin</em>}
             </span>
           )}
+          <button
+            className="theme-toggle"
+            onClick={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <button className="logout" onClick={logout}>Sign out</button>
         </div>
       </header>
@@ -406,6 +435,8 @@ export default function App() {
           <AdminEvents
             events={events}
             loading={loading}
+            overview={adminOverview}
+            overviewLoading={adminLoading}
             onCreate={() => {
               setModalError('');
               setEventModal('new');

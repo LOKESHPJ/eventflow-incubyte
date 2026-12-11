@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, Sparkles, Ticket } from 'lucide-react';
+import { ArrowRight, Moon, Sparkles, Sun, Ticket } from 'lucide-react';
 import { request, setSession, type AuthResponse, type User } from '../api';
 
 type Mode = 'login' | 'register';
 
-export default function Auth({ onAuthenticated }: { onAuthenticated: (user: User) => void }) {
+export default function Auth({ theme, onToggleTheme, onAuthenticated }: {
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  onAuthenticated: (user: User) => void;
+}) {
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +43,13 @@ export default function Auth({ onAuthenticated }: { onAuthenticated: (user: User
   return (
     <main className="auth-shell">
       <section className="auth-card">
+        <button
+          className="theme-toggle auth-theme"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
         <div className="brand">
           <span className="brand-icon"><Ticket /></span> eventflow
         </div>

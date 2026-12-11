@@ -33,6 +33,15 @@ const CATEGORY_CARDS = [
   { label: 'Workshops', category: 'Workshop', image: '/categories/workshops.jpg' },
 ];
 
+const MOODS = [
+  { key: 'electric', label: 'Electric', categories: ['Party', 'Music'], blurb: 'High energy, live sound, late nights.' },
+  { key: 'curious', label: 'Curious', categories: ['Conference', 'Workshop'], blurb: 'Learn something, make something.' },
+  { key: 'laugh', label: 'Laugh', categories: ['Comedy'], blurb: 'Switch off and laugh out loud.' },
+  { key: 'dramatic', label: 'Dramatic', categories: ['Theatre'], blurb: 'Stories that stay with you.' },
+  { key: 'competitive', label: 'Competitive', categories: ['Sports'], blurb: 'Live sport, real stakes.' },
+  { key: 'hands-on', label: 'Hands-on', categories: ['Workshop'], blurb: 'Make something with your hands.' },
+];
+
 type Props = {
   events: EventItem[];
   loading: boolean;
@@ -51,6 +60,9 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   const [quickCategory, setQuickCategory] = useState('');
   const [savedOnly, setSavedOnly] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilter>('all');
+  const [mood, setMood] = useState(() => localStorage.getItem('eventflow_mood') || '');
+
+  const moodDef = MOODS.find((item) => item.key === mood);
 
   const update = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
@@ -78,6 +90,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   const visible = sortEvents(events, sort).filter(
     (event) =>
       (!quickCategory || event.category === quickCategory) &&
+      (!moodDef || moodDef.categories.includes(event.category)) &&
       (!savedOnly || savedIds.includes(event.id)) &&
       matchesDateFilter(event.starts_at, dateFilter),
   );
@@ -88,8 +101,19 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
   function pickCategory(category: string) {
     setQuickCategory(category);
     setSavedOnly(false);
+    setMood('');
+    localStorage.removeItem('eventflow_mood');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById('lineup')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function pickMood(key: string) {
+    const next = mood === key ? '' : key;
+    setMood(next);
+    if (next) localStorage.setItem('eventflow_mood', next);
+    else localStorage.removeItem('eventflow_mood');
+    setQuickCategory('');
+    setSavedOnly(false);
   }
 
   return (
@@ -161,28 +185,41 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
       <section className="flow-intel" aria-labelledby="flow-intel-title">
         <div className="flow-intel-copy">
           <p className="eyebrow">FLOW INTELLIGENCE</p>
-          <h3 id="flow-intel-title">Tell us the vibe.<br />We’ll find the room.</h3>
-          <p>Real availability, exact seats and Smart Match. No fake urgency, no filler.</p>
+          <h3 id="flow-intel-title">How are you feeling?</h3>
+          <p>Pick a mood. We’ll filter the lineup and surface one real live signal. No fake urgency.</p>
         </div>
-        <div className="flow-vibes" role="group" aria-label="Choose a vibe">
-          {CATEGORY_CARDS.map((category, index) => (
+        <div className="flow-vibes" role="group" aria-label="Choose a mood">
+          {MOODS.map((item, index) => (
             <button
-              key={category.label}
-              className={quickCategory === category.category ? 'active' : ''}
-              onClick={() => pickCategory(category.category)}
+              key={item.key}
+              className={mood === item.key ? 'active' : ''}
+              onClick={() => pickMood(item.key)}
             >
               <span>{String(index + 1).padStart(2, '0')}</span>
-              {category.label}
+              {item.label}
             </button>
           ))}
+          <small>{moodDef?.blurb ?? 'Pick one, or stay open to everything.'}</small>
         </div>
         <div className="flow-signal">
-          <span className="signal-label"><i /> LIVE SIGNAL</span>
-          <b>{featured?.name ?? 'No upcoming events'}</b>
-          <small>{featured ? `${featured.venue} · ${formatDateTime(featured.starts_at)}` : 'Check back soon'}</small>
-          <button onClick={() => featured && onDetails(featured)} disabled={!featured}>
-            Open event <ArrowRight size={13} />
-          </button>
+          <span className="signal-label"><i /> LIVE SIGNAL{moodDef ? ` · ${moodDef.label}` : ''}</span>
+          <b>{featured?.name ?? 'No events in this mood'}</b>
+          <small>{featured ? `${featured.venue} · ${formatDateTime(featured.starts_at)}` : 'Try another mood'}</small>
+          <div className="signal-actions">
+            <button onClick={() => featured && onDetails(featured)} disabled={!featured}>
+              Open event <ArrowRight size={13} />
+            </button>
+            <button
+              className="surprise"
+              onClick={() => {
+                const pick = visible[Math.floor(Math.random() * visible.length)];
+                if (pick) onDetails(pick);
+              }}
+              disabled={visible.length === 0}
+            >
+              Surprise me
+            </button>
+          </div>
         </div>
       </section>
 
