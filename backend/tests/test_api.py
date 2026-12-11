@@ -266,3 +266,22 @@ def test_cannot_cancel_after_event_has_started(client):
 
     response = client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(user))
     assert response.status_code == 400
+
+def test_booking_details_include_event_name_and_start_time(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=3), headers=auth(admin)).json()
+    client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(user))
+
+    booking = client.get("/api/bookings/me", headers=auth(user)).json()[0]
+    assert booking["event_name"] == "Cloud Summit"
+    assert booking["event_starts_at"] is not None
+    assert booking["event_starts_at"].endswith(("+00:00", "Z"))
+    assert booking["booked_at"].endswith(("+00:00", "Z"))
+
+def test_event_timestamps_are_utc_aware(client):
+    admin = make_admin(client)
+    client.post("/api/events", json=event_payload(), headers=auth(admin))
+
+    events = client.get("/api/events", headers=auth(admin)).json()
+    assert events[0]["starts_at"].endswith(("+00:00", "Z"))
