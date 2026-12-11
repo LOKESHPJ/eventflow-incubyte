@@ -48,6 +48,10 @@ These are the operating rules behind the build, not wall art. The full mapping i
 | **Give, Invite, and Act on Feedback** | Browser findings and regressions recorded and fixed |
 | **Create Ecstatic Customers** | Clear totals, accessible UI, no fake urgency, working demo |
 
+**Principle nodes:** [[P1-quality-with-pragmatism|P1 Quality]] · [[P2-extreme-ownership|P2 Ownership]] ·
+[[P3-proactive-collaboration|P3 Collaboration]] · [[P4-active-pursuit-of-mastery|P4 Mastery]] ·
+[[P5-feedback|P5 Feedback]] · [[P6-ecstatic-customers|P6 Customers]]
+
 ## Blueprint
 
 | Note | What it is |

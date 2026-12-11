@@ -22,6 +22,7 @@ Git, so the vault stays clean.
 
 | Note | Purpose |
 | --- | --- |
+| [[Home|Home]] | The graph hub: every spec, principle, test and evidence note |
 | [[00-project-home|Project home]] | Status, metrics, links and a 10-minute review path |
 | [[00a-pre-project-spec|Pre-project spec]] | The project-start baseline: scope, requirements and success criteria |
 | [[01a-six-principles|Six principles]] | Incubyte’s principles mapped to requirements, tests and evidence |
@@ -37,6 +38,17 @@ Git, so the vault stays clean.
 | [[07-risk-register|Risk register]] | Risks, impact, mitigation and owner |
 | [[08-decisions/adr-001-react-router|Decision records]] | The “why” behind the main technical choices |
 | [[09-team-update|Team update]] | Current status, review path and next steps |
+
+## Principle nodes
+
+The graph has one node per principle:
+
+- [[P1-quality-with-pragmatism|P1 — Quality with Pragmatism]]
+- [[P2-extreme-ownership|P2 — Extreme Ownership]]
+- [[P3-proactive-collaboration|P3 — Proactive Collaboration]]
+- [[P4-active-pursuit-of-mastery|P4 — Active Pursuit of Mastery]]
+- [[P5-feedback|P5 — Give, Invite, and Act on Feedback]]
+- [[P6-ecstatic-customers|P6 — Create Ecstatic Customers]]
 
 ## Conventions
 

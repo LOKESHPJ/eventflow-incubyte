@@ -155,6 +155,17 @@ what changed.
 
 **Evidence:** screenshots 09–14, 25–26, [[04-test-cases#Experience and operations|Experience test cases]].
 
+## Principle notes
+
+Each principle has its own node in the graph, with its operating rule and evidence:
+
+- [[P1-quality-with-pragmatism|P1 — Relentless Pursuit of Quality with Pragmatism]]
+- [[P2-extreme-ownership|P2 — Extreme Ownership]]
+- [[P3-proactive-collaboration|P3 — Proactive Collaboration]]
+- [[P4-active-pursuit-of-mastery|P4 — Active Pursuit of Mastery]]
+- [[P5-feedback|P5 — Give, Invite, and Act on Feedback]]
+- [[P6-ecstatic-customers|P6 — Create Ecstatic Customers]]
+
 ## Principle → requirement → test
 
 | Principle | Primary requirements | Test evidence |
