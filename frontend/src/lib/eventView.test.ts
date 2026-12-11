@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EventItem } from '../api';
-import { availabilityLabel, countdownLabel, daysUntil, sortEvents } from './eventView';
+import { availabilityLabel, countdownLabel, daysUntil, featuredEvent, sortEvents, toggleSavedIds } from './eventView';
 
 const event = (id: number, price: number, startsAt: string, seats = 20): EventItem => ({
   id,
@@ -56,5 +56,36 @@ describe('availabilityLabel', () => {
     expect(availabilityLabel(0)).toBe('Sold out');
     expect(availabilityLabel(8)).toBe('Selling fast');
     expect(availabilityLabel(30)).toBe('30 seats left');
+  });
+});
+
+describe('featuredEvent', () => {
+  it('picks the earliest upcoming event', () => {
+    const events = [
+      event(1, 500, '2026-12-20T12:00:00Z'),
+      event(2, 1500, '2026-12-10T12:00:00Z'),
+    ];
+    expect(featuredEvent(events)?.id).toBe(2);
+  });
+
+  it('returns undefined for an empty lineup', () => {
+    expect(featuredEvent([])).toBeUndefined();
+  });
+});
+
+describe('toggleSavedIds', () => {
+  it('adds an event that is not saved', () => {
+    expect(toggleSavedIds([], 7)).toEqual([7]);
+    expect(toggleSavedIds([1, 2], 3)).toEqual([1, 2, 3]);
+  });
+
+  it('removes an event that is already saved', () => {
+    expect(toggleSavedIds([1, 2, 3], 2)).toEqual([1, 3]);
+  });
+
+  it('does not mutate the input array', () => {
+    const ids = [1, 2];
+    toggleSavedIds(ids, 1);
+    expect(ids).toEqual([1, 2]);
   });
 });
