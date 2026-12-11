@@ -164,3 +164,66 @@ def test_search_filters_by_text_venue_category_price_and_date(client):
     assert codes({"end":(datetime.now(timezone.utc) + timedelta(days=45)).isoformat()}) == ["CLOUD-1"]
 
 # --- Booking rules ----------------------------------------------------------
+
+def test_booking_reduces_seats_and_snapshots_price(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=4), headers=auth(admin)).json()
+    booking = client.post(f"/api/events/{event['id']}/book", json={"tickets":2}, headers=auth(user))
+    assert booking.status_code == 201
+    assert booking.json()["total_price"] == 1000
+    refreshed = client.get("/api/events", headers=auth(user)).json()[0]
+    assert refreshed["seats_available"] == 2
+
+def test_overbooking_does_not_change_seats(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=1), headers=auth(admin)).json()
+    response = client.post(f"/api/events/{event['id']}/book", json={"tickets":2}, headers=auth(user))
+    assert response.status_code == 409
+    assert client.get("/api/events", headers=auth(user)).json()[0]["seats_available"] == 1
+
+def test_ticket_count_must_be_a_positive_whole_number(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=5), headers=auth(admin)).json()
+
+    for tickets in (0, -2, 1.5):
+        response = client.post(f"/api/events/{event['id']}/book", json={"tickets":tickets}, headers=auth(user))
+        assert response.status_code == 422, tickets
+
+    assert client.get("/api/events", headers=auth(user)).json()[0]["seats_available"] == 5
+
+def test_past_event_cannot_be_booked(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    payload = event_payload("PAST-2")
+    payload["starts_at"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    event = client.post("/api/events", json=payload, headers=auth(admin)).json()
+
+    assert client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(user)).status_code == 400
+
+def test_my_bookings_are_scoped_to_the_logged_in_user(client):
+    admin = make_admin(client)
+    alice = register(client, "alice@example.com")
+    bob = register(client, "bob@example.com")
+    event = client.post("/api/events", json=event_payload(seats=5), headers=auth(admin)).json()
+    client.post(f"/api/events/{event['id']}/book", json={"tickets":2}, headers=auth(alice))
+    client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(bob))
+
+    alice_bookings = client.get("/api/bookings/me", headers=auth(alice)).json()
+    bob_bookings = client.get("/api/bookings/me", headers=auth(bob)).json()
+    assert [b["tickets"] for b in alice_bookings] == [2]
+    assert [b["tickets"] for b in bob_bookings] == [1]
+
+def test_delete_event_with_booking_history_is_rejected(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=3), headers=auth(admin)).json()
+    client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(user))
+
+    assert client.delete(f"/api/events/{event['id']}", headers=auth(admin)).status_code == 409
+    assert len(client.get("/api/events", headers=auth(admin)).json()) == 1
+
+def test_bookings_require_authentication(client):
+    assert client.get("/api/bookings/me").status_code == 401
