@@ -1,0 +1,52 @@
+import time
+import uuid
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import CORS_ORIGINS
+from .database import Base, engine
+from .observability import logger
+from .routers import operations
+from .version import __version__
+
+Base.metadata.create_all(bind=engine)
+
+TAGS = [
+    {"name": "Operations", "description": "Liveness, readiness and service metadata."},
+    {"name": "Authentication", "description": "Registration, login and the current profile."},
+    {"name": "Events", "description": "Event discovery, search and admin event management."},
+    {"name": "Bookings", "description": "Ticket reservation and cancellation."},
+]
+
+app = FastAPI(
+    title="EventFlow API",
+    version=__version__,
+    description=(
+        "Event ticket booking API. Public discovery is authenticated; event management is "
+        "restricted to admins; bookings are scoped to the signed-in user."
+    ),
+    openapi_tags=TAGS,
+)
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def request_context(request: Request, call_next):
+    """Attach a request id, security headers and a timing log line to every response."""
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+    started = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - started) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    logger.info(
+        "request method=%s path=%s status=%s duration_ms=%s request_id=%s",
+        request.method, request.url.path, response.status_code, duration_ms, request_id,
+    )
+    return response
+
+
+app.include_router(operations.router)
