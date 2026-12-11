@@ -499,8 +499,12 @@ prompts/             # public ChatGPT conversation link
 
 The product spec, technical spec, test plan, delivery plan, risk register, decision records and
 traceability matrix live in [`docs/planning/`](docs/planning/). Open that folder as an Obsidian vault
-and start at [`00-project-home.md`](docs/planning/00-project-home.md). The notes use plain Markdown,
-wikilinks, callouts and Mermaid, so they also read correctly on GitHub.
+and start at [`00-project-home.md`](docs/planning/00-project-home.md). The vault also contains the
+project-start baseline ([spec](docs/planning/00a-pre-project-spec.md) and
+[test plan](docs/planning/03a-pre-project-test-plan.md)), the
+[six-principles map](docs/planning/01a-six-principles.md) and an interactive
+[project canvas](docs/planning/10-project-graph.canvas). The notes use plain Markdown, wikilinks,
+callouts and Mermaid, so they also read correctly on GitHub.
 
 ## TDD workflow
 

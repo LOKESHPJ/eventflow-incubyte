@@ -34,6 +34,30 @@ tags:
 > free deployment uses SQLite inside the container, so demo data resets on redeploy and is seeded
 > again on boot. For persistent bookings, attach PostgreSQL with the tracked `render.yaml`.
 
+## The six principles
+
+These are the operating rules behind the build, not wall art. The full mapping is in
+[[01a-six-principles|The Six Incubyte Principles]].
+
+| Principle | How it shows up here |
+| --- | --- |
+| **Relentless Pursuit of Quality with Pragmatism** | Test-first slices, unhappy paths, TDD verifier, 92% coverage |
+| **Extreme Ownership** | Health/readiness, observability, documented free-tier limits |
+| **Proactive Collaboration** | ADRs, traceability, small commits, reviewable docs |
+| **Active Pursuit of Mastery** | Reserved seating, six layouts, holds, pricing, payments |
+| **Give, Invite, and Act on Feedback** | Browser findings and regressions recorded and fixed |
+| **Create Ecstatic Customers** | Clear totals, accessible UI, no fake urgency, working demo |
+
+## Blueprint
+
+| Note | What it is |
+| --- | --- |
+| [[00a-pre-project-spec|Pre-project spec]] | The baseline scope, requirements and success criteria |
+| [[03a-pre-project-test-plan|Pre-project test plan]] | The quality strategy agreed before implementation |
+| [[01a-six-principles|Six principles]] | Principle → requirement → test → evidence |
+| [[10-project-graph.canvas|Project graph]] | Visual canvas of brief → principles → spec → tests → release |
+| [[10-project-graph|Graph notes]] | Mermaid version and reading guide |
+
 ## What is proven
 
 - [x] Authentication with Argon2 + JWT and role-guarded admin routes
@@ -50,14 +74,15 @@ tags:
 
 ## 10-minute review path
 
-1. [[01-product-spec|Read the product spec]] — what the product must do.
-2. [[02-technical-spec|Skim the technical spec]] — how it is built.
-3. [[03-test-plan|Open the test plan]] — how quality is proven.
-4. [[04-test-cases|Check the test cases]] — the requirement-level detail.
-5. [[05-delivery-plan|Read the delivery plan]] — how the work was sliced.
-6. [[06-traceability|Follow one requirement]] — requirement → code → test → evidence.
-7. Run `backend\.venv\Scripts\python.exe scripts\verify_tdd.py` — 12/12 states.
-8. Open the live demo and sign in with a demo account.
+1. Open [[10-project-graph.canvas|the project graph]] — the one-screen blueprint.
+2. Read [[00a-pre-project-spec|the pre-project spec]] — what was agreed before the build.
+3. Read [[03a-pre-project-test-plan|the pre-project test plan]] — how quality was planned.
+4. [[01a-six-principles|Check the six principles]] — how they map to real evidence.
+5. [[02-technical-spec|Skim the technical spec]] — how it is built.
+6. [[04-test-cases|Check the test cases]] — the requirement-level detail.
+7. [[06-traceability|Follow one requirement]] — requirement → code → test → evidence.
+8. Run `backend\.venv\Scripts\python.exe scripts\verify_tdd.py` — 12/12 states.
+9. Open the live demo and sign in with a demo account.
 
 ## Demo accounts
 

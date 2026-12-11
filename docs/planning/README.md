@@ -23,9 +23,14 @@ Git, so the vault stays clean.
 | Note | Purpose |
 | --- | --- |
 | [[00-project-home|Project home]] | Status, metrics, links and a 10-minute review path |
+| [[00a-pre-project-spec|Pre-project spec]] | The project-start baseline: scope, requirements and success criteria |
+| [[01a-six-principles|Six principles]] | Incubyte’s principles mapped to requirements, tests and evidence |
+| [[03a-pre-project-test-plan|Pre-project test plan]] | The quality strategy agreed before implementation |
+| [[10-project-graph.canvas|Project graph (Canvas)]] | Visual brief → principles → spec → tests → release |
+| [[10-project-graph|Project graph (notes)]] | Mermaid version and reading guide |
 | [[01-product-spec|Product spec]] | Users, journeys, functional and non-functional requirements |
 | [[02-technical-spec|Technical spec]] | Architecture, data model, API, state machines and security |
-| [[03-test-plan|Test plan]] | Strategy, environments, entry/exit criteria and coverage |
+| [[03-test-plan|Test plan]] | Living strategy, environments, entry/exit criteria and coverage |
 | [[04-test-cases|Test cases]] | Requirement-linked manual and automated cases |
 | [[05-delivery-plan|Delivery plan]] | Slices, milestones, definition of done and release checklist |
 | [[06-traceability|Traceability]] | Requirement → code → test → evidence |

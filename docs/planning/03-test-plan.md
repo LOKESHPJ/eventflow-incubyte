@@ -14,6 +14,10 @@ tags:
 > [!summary]
 > The strategy is test-first where behaviour is deterministic, API-level where the database is
 > involved, component-level for UI helpers, and manual/exploratory for the complete browser journey.
+> The baseline agreed before implementation is [[03a-pre-project-test-plan|Pre-project test plan]].
+
+> [!info] Six principles
+> The quality choices map to P1/P5 in [[01a-six-principles|The Six Incubyte Principles]].
 
 ## 1. Objectives
 

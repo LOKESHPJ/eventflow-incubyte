@@ -13,7 +13,8 @@ tags:
 
 > [!info] Provenance
 > Derived from the Incubyte Event Ticket Booking TDD kata and refined against the shipped product.
-> Acceptance evidence lives in the test suite and the manual checklist.
+> The project-start baseline is [[00a-pre-project-spec|Pre-project specification]]; this note is the
+> living requirement catalogue. Acceptance evidence lives in the test suite and the manual checklist.
 
 ## 1. Problem
 

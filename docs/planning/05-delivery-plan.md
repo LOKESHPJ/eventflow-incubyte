@@ -15,6 +15,11 @@ tags:
 > Build in vertical slices. For each rule: write a failing test, make the smallest change pass, then
 > refactor with the suite green. The Git history is the receipt.
 
+> [!info] Blueprint
+> Start from [[00a-pre-project-spec|Pre-project specification]] and
+> [[03a-pre-project-test-plan|Pre-project test plan]]. The principles that shape this plan are in
+> [[01a-six-principles|The Six Incubyte Principles]].
+
 ## 1. Delivery approach
 
 ```mermaid

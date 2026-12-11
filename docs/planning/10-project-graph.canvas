@@ -1,0 +1,170 @@
+{
+  "nodes": [
+    {
+      "id": "brief",
+      "type": "text",
+      "text": "# Incubyte brief\n\nAssessment requirements\n\n**Input:** PDF + six principles\n\n**Baseline:** 10 Dec 2026",
+      "x": 0,
+      "y": 320,
+      "width": 300,
+      "height": 160,
+      "color": "6"
+    },
+    {
+      "id": "p1",
+      "type": "text",
+      "text": "# P1 — Quality with Pragmatism\n\nHigh standards, without analysis paralysis.\n\nTest-first · smallest correct change · no fake evidence\n\n[[01a-six-principles|Read all six]]",
+      "x": 420,
+      "y": -120,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "p2",
+      "type": "text",
+      "text": "# P2 — Extreme Ownership\n\nPick it up, own it to production, including when it breaks.\n\nRunbook · observability · known limits\n\n[[01a-six-principles|Read all six]]",
+      "x": 420,
+      "y": -320,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "p3",
+      "type": "text",
+      "text": "# P3 — Proactive Collaboration\n\nRemote work is a team sport.\n\nADRs · traceability · small commits\n\n[[01a-six-principles|Read all six]]",
+      "x": 880,
+      "y": -120,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "p4",
+      "type": "text",
+      "text": "# P4 — Active Pursuit of Mastery\n\nLearn the rules, bend them, then master them.\n\nSeating domain · layouts · payments\n\n[[01a-six-principles|Read all six]]",
+      "x": 1340,
+      "y": -120,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "p5",
+      "type": "text",
+      "text": "# P5 — Give, Invite, Act on Feedback\n\nFeedback happens daily, not once a year.\n\nRegression tests · risk register\n\n[[01a-six-principles|Read all six]]",
+      "x": 1800,
+      "y": -120,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "p6",
+      "type": "text",
+      "text": "# P6 — Create Ecstatic Customers\n\nOur first client from 2020 is still with us.\n\nClear totals · accessibility · no fake urgency\n\n[[01a-six-principles|Read all six]]",
+      "x": 2260,
+      "y": -120,
+      "width": 360,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "spec",
+      "type": "file",
+      "file": "00a-pre-project-spec.md",
+      "x": 420,
+      "y": 320,
+      "width": 360,
+      "height": 180,
+      "color": "4"
+    },
+    {
+      "id": "testplan",
+      "type": "file",
+      "file": "03a-pre-project-test-plan.md",
+      "x": 880,
+      "y": 320,
+      "width": 360,
+      "height": 180,
+      "color": "5"
+    },
+    {
+      "id": "delivery",
+      "type": "file",
+      "file": "05-delivery-plan.md",
+      "x": 1340,
+      "y": 320,
+      "width": 360,
+      "height": 180,
+      "color": "3"
+    },
+    {
+      "id": "trace",
+      "type": "file",
+      "file": "06-traceability.md",
+      "x": 1800,
+      "y": 320,
+      "width": 360,
+      "height": 180,
+      "color": "2"
+    },
+    {
+      "id": "release",
+      "type": "text",
+      "text": "# Release\n\n`v1.7.0-seating`\n\n**Live demo**\n\nhttps://eventflow-incubyte.onrender.com\n\n58 backend · 36 frontend · 92%",
+      "x": 2260,
+      "y": 330,
+      "width": 360,
+      "height": 180,
+      "color": "1"
+    },
+    {
+      "id": "adrs",
+      "type": "file",
+      "file": "08-decisions/adr-002-server-side-holds.md",
+      "x": 420,
+      "y": 600,
+      "width": 360,
+      "height": 160,
+      "color": "6"
+    },
+    {
+      "id": "testcases",
+      "type": "file",
+      "file": "04-test-cases.md",
+      "x": 880,
+      "y": 600,
+      "width": 360,
+      "height": 160,
+      "color": "5"
+    },
+    {
+      "id": "team",
+      "type": "file",
+      "file": "09-team-update.md",
+      "x": 1340,
+      "y": 600,
+      "width": 360,
+      "height": 160,
+      "color": "3"
+    }
+  ],
+  "edges": [
+    { "id": "e1", "fromNode": "brief", "fromSide": "right", "toNode": "spec", "toSide": "left", "label": "defines" },
+    { "id": "e2", "fromNode": "spec", "fromSide": "right", "toNode": "testplan", "toSide": "left", "label": "acceptance criteria" },
+    { "id": "e3", "fromNode": "testplan", "fromSide": "right", "toNode": "delivery", "toSide": "left", "label": "quality gates" },
+    { "id": "e4", "fromNode": "delivery", "fromSide": "right", "toNode": "trace", "toSide": "left", "label": "evidence" },
+    { "id": "e5", "fromNode": "trace", "fromSide": "right", "toNode": "release", "toSide": "left", "label": "sign-off" },
+    { "id": "e6", "fromNode": "spec", "fromSide": "bottom", "toNode": "adrs", "toSide": "top", "label": "decisions" },
+    { "id": "e7", "fromNode": "testplan", "fromSide": "bottom", "toNode": "testcases", "toSide": "top", "label": "detail" },
+    { "id": "e8", "fromNode": "delivery", "fromSide": "bottom", "toNode": "team", "toSide": "top", "label": "status" },
+    { "id": "e9", "fromNode": "p1", "fromSide": "bottom", "toNode": "spec", "toSide": "top", "label": "quality" },
+    { "id": "e10", "fromNode": "p2", "fromSide": "bottom", "toNode": "spec", "toSide": "top", "label": "ownership" },
+    { "id": "e11", "fromNode": "p3", "fromSide": "bottom", "toNode": "testplan", "toSide": "top", "label": "collaboration" },
+    { "id": "e12", "fromNode": "p4", "fromSide": "bottom", "toNode": "delivery", "toSide": "top", "label": "mastery" },
+    { "id": "e13", "fromNode": "p5", "fromSide": "bottom", "toNode": "trace", "toSide": "top", "label": "feedback" },
+    { "id": "e14", "fromNode": "p6", "fromSide": "bottom", "toNode": "release", "toSide": "top", "label": "customer delight" }
+  ]
+}
