@@ -1,4 +1,4 @@
-# EventFlow — Event Ticket Booking System
+﻿# EventFlow â€” Event Ticket Booking System
 
 ![CI](https://github.com/LOKESHPJ/eventflow-incubyte/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -6,13 +6,13 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-82%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 ![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
-![EventFlow — event ticket booking with an executable TDD history](docs/screenshots/social-preview.png)
+![EventFlow â€” event ticket booking with an executable TDD history](docs/screenshots/social-preview.png)
 
-**A production-minded event ticketing product built for the Incubyte TDD kata — and built to be
+**A production-minded event ticketing product built for the Incubyte TDD kata â€” and built to be
 inspected, not just demoed.**
 
 Discover live events, filter the lineup, save what you like, book in a dialog and manage the
@@ -29,16 +29,16 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 - **The product surface is complete.** A featured pass, quick category filters, date tabs, sorting,
   countdowns, saved events, a full detail view, reserved seating and a ticket-stub booking history.
 - **Reserved seating is party-first, not clone-first.** Pick a showtime, choose the party size,
-  then let Smart Match rank seats by Together, Best view, Aisle, Budget or Accessible — every pick
+  then let Smart Match rank seats by Together, Best view, Aisle, Budget or Accessible â€” every pick
   comes with a plain-language reason and a seat story.
 - **The layout follows the room.** Party and music events are standing room with no seat map;
-  theatre, conference and workshop events use straight rows; sports uses a circular stadium bowl;
-  comedy uses a half-circle. The same booking flow adapts to each.
+  conference and workshop events use straight rows; theatre uses a rectangular orchestra,
+  mezzanine and balcony arrangement; sports uses a circular stadium bowl; comedy uses a half-circle. The same booking flow adapts to each.
 - **Discovery follows patterns from real products.** Image-led cards, date tabs, saving and a
   confirmation receipt are borrowed from Eventbrite, BookMyShow, Luma and DICE; the trade-offs and
   the reserved-seating comparison are in [the market scan](docs/market-analysis.md).
 - **A real bug was found through the UI and fixed with a regression test.** Admin-created events
-  shifted time zones (7:00 pm → 1:30 pm) because SQLite dropped the UTC marker; the fix is protected
+  shifted time zones (7:00 pm â†’ 1:30 pm) because SQLite dropped the UTC marker; the fix is protected
   by a test and explained in [`ai-collaboration.md`](docs/ai-collaboration.md).
 - **The admin workspace is real.** Create, edit and delete events, add seats, publish a reserved
   show with a full venue map, and see capacity, category mix and average price at a glance.
@@ -49,16 +49,16 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 
 ### 60-second tour
 
-| If you have… | Look at |
+| If you haveâ€¦ | Look at |
 | --- | --- |
 | 30 seconds | The [screenshots](#screenshots) below |
-| 2 minutes | `git log --oneline` — alternating `test:` / `feat:` / `refactor:` commits |
+| 2 minutes | `git log --oneline` â€” alternating `test:` / `feat:` / `refactor:` commits |
 | 5 minutes | [Market scan](docs/market-analysis.md) and [architecture](docs/architecture.md) |
 | 10 minutes | [Assessment compliance](docs/assessment-compliance.md) |
 | 15 minutes | Engineering evidence: [tests](docs/test-report.md), [TDD history](docs/tdd-evidence.md), [AI collaboration](docs/ai-collaboration.md) |
 
 <details>
-<summary><strong>See the red → green receipt (12 verified backend states)</strong></summary>
+<summary><strong>See the red â†’ green receipt (12 verified backend states)</strong></summary>
 
 | Slice | Red commit | Red result | Green commit | Green result |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ calendar from one place. Built with FastAPI, React, PostgreSQL/SQLite.
 | Cancellation | `4ad1715` | 3 failed | `109dc95` | 30 passed |
 | Details + UTC | `b0274e3` | 2 failed | `6a26597` | 32 passed |
 
-Frontend helpers follow the same red → green pattern and end at 30 passing tests.
+Frontend helpers follow the same red â†’ green pattern and end at 30 passing tests.
 
 ```bash
 backend\.venv\Scripts\python.exe scripts\verify_tdd.py
@@ -94,11 +94,11 @@ another implementation:
 git switch test/party-first-seating
 ```
 
-All eight demo events are seeded with the right layout, so every event opens the showtime → party
+All eight demo events are seeded with the right layout, so every event opens the showtime â†’ party
 size flow. Standing-room events skip the seat map; seated events open their theatre, workshop,
 stadium or comedy map.
 
-## Latest update — reserved seating & venue layouts
+## Latest update â€” reserved seating & venue layouts
 
 **December 2026**
 
@@ -107,11 +107,12 @@ instead of forcing every event into one grid.
 
 | Update | What it does |
 | --- | --- |
-| **Party-first flow** | Showtime → how many seats → Smart Match → exact seats → hold → checkout → per-seat ticket |
+| **Party-first flow** | Showtime â†’ how many seats â†’ Smart Match â†’ exact seats â†’ hold â†’ checkout â†’ per-seat ticket |
 | **Smart Match** | Together / Best view / Aisle / Budget / Accessible, each with a plain-language reason |
 | **Seat story** | Section, row, view score, togetherness and a one-tap regroup action |
 | **Standing room** | Dj vibes, Neon Nights Live and Aurora Nights have no seat map; they go straight to general-admission checkout |
-| **Straight rows** | Cloud Native Summit, The Last Act and Ceramics Lab use row-and-aisle maps |
+| **Theatre blocks** | The Last Act uses rectangular orchestra, mezzanine and balcony blocks with standard numbered seats |
+| **Straight rows** | Cloud Native Summit and Ceramics Lab use row-and-aisle maps |
 | **Circular stadium** | Mumbai Derby uses concentric rings around a central field |
 | **Half-circle comedy** | Laugh Riot uses arc rows facing a curved stage |
 | **Server holds** | 10-minute holds, atomic seat updates, idempotent confirmation and one ticket code per seat |
@@ -121,8 +122,8 @@ instead of forcing every event into one grid.
 
 | Check | Result |
 | --- | --- |
-| Backend tests | **52 passed** |
-| Backend coverage | **93%** |
+| Backend tests | **53 passed** |
+| Backend coverage | **92%** |
 | Frontend tests | **30 passed** |
 | Production build | **green** |
 | Layout smoke test | **8/8 events pass** |
@@ -131,9 +132,9 @@ instead of forcing every event into one grid.
 PASS Dj vibes               standing    0 seats  mode=general
 PASS Neon Nights Live       standing    0 seats  mode=general
 PASS Laugh Riot             comedy     66 seats  mode=reserved
-PASS The Last Act           theatre   144 seats  mode=reserved
+PASS The Last Act           theatre   228 seats  mode=reserved
 PASS Ceramics Lab           workshop   70 seats  mode=reserved
-PASS Cloud Native Summit    theatre   144 seats  mode=reserved
+PASS Cloud Native Summit    conference 144 seats  mode=reserved
 PASS Aurora Nights          standing    0 seats  mode=general
 PASS Mumbai Derby           stadium   196 seats  mode=reserved
 ALL LAYOUTS PASS
@@ -177,17 +178,17 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 | --- | --- |
 | ![Reserved booking confirmation](docs/screenshots/13-confirmation.jpeg) | ![Booking details with one ticket code per seat](docs/screenshots/14-tickets.jpeg) |
 
-| Standing room · party size | Standing room · checkout |
+| Standing room Â· party size | Standing room Â· checkout |
 | --- | --- |
 | ![Standing room ticket picker](docs/screenshots/15-standing-tickets.jpeg) | ![Standing room checkout](docs/screenshots/16-standing-checkout.jpeg) |
 
-| Stadium · circular bowl | Comedy · half circle |
+| Stadium Â· circular bowl | Comedy Â· half circle |
 | --- | --- |
 | ![Circular stadium seat map](docs/screenshots/17-stadium.jpeg) | ![Half-circle comedy seat map](docs/screenshots/18-comedy.jpeg) |
 
-| Workshop · straight rows | Theatre · straight rows |
+| Workshop · straight rows | Theatre · rectangular blocks |
 | --- | --- |
-| ![Workshop straight-row seat map](docs/screenshots/19-workshop.jpeg) | ![Theatre straight-row seat map](docs/screenshots/20-theatre.jpeg) |
+| ![Workshop straight-row seat map](docs/screenshots/19-workshop.jpeg) | ![Theatre rectangular block seat map](docs/screenshots/20-theatre.jpeg) |
 
 ## Stack
 
@@ -220,7 +221,8 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 ### Reserved seating
 - Pick a date and venue showtime, then choose the party size **before** the seat map.
 - **Standing room** events skip the seat map and go straight to general-admission checkout.
-- **Theatre, conference and workshop** events use straight rows with aisle splits.
+- **Conference and workshop** events use straight rows with aisle splits.
+- **Theatre** events use rectangular orchestra, mezzanine and balcony blocks with the same numbered seat style.
 - **Sports** events use a circular stadium bowl around a central field.
 - **Comedy** events use a half-circle facing the stage.
 - Interactive map with row letters, tier prices, accessible seats and Available / Sold / Smart pick /
@@ -266,7 +268,7 @@ cd backend
 ```
 
 It preserves accounts but resets demo events, shows, holds and bookings. The seed creates standing
-room, straight-row theatre/workshop, circular stadium and half-circle comedy examples.
+room, straight-row conference/workshop, curved theatre, circular stadium and half-circle comedy examples.
 
 ## Run 24/7
 
@@ -314,11 +316,11 @@ Open the Vite URL (default <http://localhost:5173>). The UI expects the API at
 ### Run the tests
 
 ```bash
-# Backend — 32 tests, 99% coverage
+# Backend â€” 32 tests, 99% coverage
 cd backend
 pytest -q --cov=app --cov-report=term-missing
 
-# Frontend — formatting, sorting, countdowns and cancellation rules
+# Frontend â€” formatting, sorting, countdowns and cancellation rules
 cd frontend
 npm test
 npm run build
@@ -437,24 +439,24 @@ The backend suite covers every rule in the brief: authentication, admin-only ope
 event codes, event listing/search, ticket validation, overbooking, past events, price snapshots,
 booking ownership, double cancellation, cancellation after start, and seat restoration.
 
-The history follows Red → Green → Refactor feature by feature. Each test commit fails when checked
+The history follows Red â†’ Green â†’ Refactor feature by feature. Each test commit fails when checked
 out, and the next implementation commit turns the suite green. For example, the registration tests
 fail (6 failures) before the auth router exists and pass (10 tests) in the next commit. Event
-management goes from 8 failures to 18 passing; search 2 → 20; booking 7 → 27; cancellation 3 → 30;
-booking details and UTC serialization 2 → 32. Auth, events and UTC handling also have explicit
+management goes from 8 failures to 18 passing; search 2 â†’ 20; booking 7 â†’ 27; cancellation 3 â†’ 30;
+booking details and UTC serialization 2 â†’ 32. Auth, events and UTC handling also have explicit
 refactor commits. The same pattern is used for the frontend helper tests: they fail before the
 client exists and pass with the SPA commit.
 
 The full commit-by-commit receipt and an executable verifier live in
 [`docs/tdd-evidence.md`](docs/tdd-evidence.md). Run
 `backend\.venv\Scripts\python.exe scripts\verify_tdd.py` to check all 12 red/green states yourself.
-This is engineering evidence, not the product surface — the screenshots above are what a user sees.
+This is engineering evidence, not the product surface â€” the screenshots above are what a user sees.
 
 ## The six guiding principles
 
 | Principle | Evidence in this repository |
 | --- | --- |
-| **Relentless Pursuit of Quality with Pragmatism**<br>*High standards, without analysis paralysis.* | Executable red→green history, 32 tests at 99%, one correct conditional seat update |
+| **Relentless Pursuit of Quality with Pragmatism**<br>*High standards, without analysis paralysis.* | Executable redâ†’green history, 32 tests at 99%, one correct conditional seat update |
 | **Extreme Ownership**<br>*Pick it up, own it to production, including when it breaks.* | Health/readiness probes, request IDs, security headers, runbook, documented limits |
 | **Proactive Collaboration**<br>*Remote work is a team sport. We pair every day.* | Small reviewable commits, `CONTRIBUTING.md`, PR template, issue forms |
 | **Active Pursuit of Mastery**<br>*Learn the rules, bend them, then master them.* | Refactor commits, architecture diagrams, engineering journal, future work |
@@ -466,11 +468,11 @@ Full evidence and a per-principle verification map: [docs/principles.md](docs/pr
 ## My AI Usage
 
 **Tools used**
-- **ChatGPT** — used by the original project scaffold for architecture planning, the initial
+- **ChatGPT** â€” used by the original project scaffold for architecture planning, the initial
   implementation, tests and documentation (as disclosed in the starter README). The original
   conversation is available as a public share link in
   [`prompts/chatgpt-session.md`](prompts/chatgpt-session.md).
-- **OpenCode with DeepSeek V4.1 Flash** — used in this session to finish the assessment: expanding
+- **OpenCode with DeepSeek V4.1 Flash** â€” used in this session to finish the assessment: expanding
   the backend test suite, fixing the timezone bug, building the admin workspace, search filters,
   booking dialog and bookings page, adding frontend unit tests and CI, and writing the docs.
 
@@ -493,8 +495,8 @@ serializer made the change trustworthy. I am responsible for understanding and m
 file in this repository.
 
 The complete, unedited OpenCode session export and the public ChatGPT share link are in
-[`prompts/`](prompts/), along with the original AI-usage note. The full story — what AI accelerated,
-what I rejected, and how each change was verified — is in
+[`prompts/`](prompts/), along with the original AI-usage note. The full story â€” what AI accelerated,
+what I rejected, and how each change was verified â€” is in
 [`docs/ai-collaboration.md`](docs/ai-collaboration.md).
 
 ## Submission notes
@@ -502,3 +504,5 @@ what I rejected, and how each change was verified — is in
 - The repository is self-contained; no secrets or local databases are committed.
 - Run `git bundle create <your-name>.bundle --all` from the project root if submitting a bundle.
 - Deployment notes for the local preview are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+
