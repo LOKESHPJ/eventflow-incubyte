@@ -1,0 +1,97 @@
+import { useEffect } from 'react';
+import { ArrowRight, CalendarDays, Heart, MapPin, Ticket, X } from 'lucide-react';
+import type { EventItem } from '../api';
+import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
+import { availabilityLabel, eventBlurb } from '../lib/eventView';
+
+type Props = {
+  event: EventItem;
+  saved: boolean;
+  onClose: () => void;
+  onBook: () => void;
+  onToggleSave: (id: number) => void;
+};
+
+export default function EventDetailModal({ event, saved, onClose, onBook, onToggleSave }: Props) {
+  const date = dateParts(event.starts_at);
+  const soldOut = event.seats_available === 0;
+  const started = hasStarted(event.starts_at);
+  const disabled = soldOut || started;
+  const tone = event.id % 4;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose}>
+      <section
+        className="modal event-detail"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className={`detail-art art-${tone}`}>
+          <div className="art-ring"></div>
+          <div className="art-shape"></div>
+          <div className="art-top">
+            <span className="category">{event.category}</span>
+            <span className="art-number">{event.event_code}</span>
+          </div>
+          <span className="art-symbol">{['✳', '♫', '◈', '✺'][tone]}</span>
+          <span className="art-word">{event.name.split(' ')[0]}</span>
+          <div className="art-date"><b>{date.day}</b><span>{date.month}</span></div>
+          <span className="detail-stamp">ADMIT ONE</span>
+        </div>
+
+        <div className="detail-body">
+          <div className="detail-head">
+            <div>
+              <p className="eyebrow">EVENT DETAILS</p>
+              <h2 id="detail-title">{event.name}</h2>
+            </div>
+            <button className="icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          </div>
+
+          <div className="detail-meta">
+            <span><CalendarDays size={14} /> {formatDateTime(event.starts_at)}</span>
+            <span><MapPin size={14} /> {event.venue}</span>
+          </div>
+
+          <p className="detail-copy">{eventBlurb(event)}</p>
+
+          <div className="detail-facts">
+            <div><span>From</span><b>{money(event.ticket_price)}</b></div>
+            <div><span>Availability</span><b>{availabilityLabel(event.seats_available)}</b></div>
+            <div><span>Category</span><b>{event.category}</b></div>
+          </div>
+
+          <ul className="detail-points">
+            <li><Ticket size={14} /> Seats are released in real time as bookings are confirmed.</li>
+            <li><CalendarDays size={14} /> Cancel from My bookings any time before the event starts.</li>
+            <li><Heart size={14} /> Your total is shown before confirming and the price is locked.</li>
+          </ul>
+
+          <div className="modal-actions detail-actions">
+            <button className="ghost-btn" onClick={onClose}>Close</button>
+            <button
+              className={`save-detail${saved ? ' saved' : ''}`}
+              onClick={() => onToggleSave(event.id)}
+              aria-pressed={saved}
+            >
+              <Heart size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save event'}
+            </button>
+            <button className="primary" onClick={onBook} disabled={disabled}>
+              {soldOut ? 'Sold out' : started ? 'Started' : 'Book now'} {!disabled && <ArrowRight size={15} />}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

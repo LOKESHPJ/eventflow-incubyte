@@ -26,3 +26,15 @@ export function availabilityLabel(seats: number): string {
   if (seats <= 10) return 'Selling fast';
   return `${seats} seats left`;
 }
+
+export function featuredEvent(events: EventItem[]): EventItem | undefined {
+  return sortEvents(events, 'soonest')[0];
+}
+
+export function toggleSavedIds(ids: number[], id: number): number[] {
+  return ids.includes(id) ? ids.filter((saved) => saved !== id) : [...ids, id];
+}
+
+export function eventBlurb(event: EventItem): string {
+  return `${event.name} is a ${event.category} event at ${event.venue}. Expect a well-produced programme, a clear start time, and live availability as seats are booked.`;
+}

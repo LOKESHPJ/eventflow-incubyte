@@ -18,7 +18,9 @@ import Bookings from './components/Bookings';
 import AdminEvents from './components/AdminEvents';
 import BookingModal from './components/BookingModal';
 import EventModal from './components/EventModal';
+import EventDetailModal from './components/EventDetailModal';
 import SeatsModal from './components/SeatsModal';
+import { toggleSavedIds } from './lib/eventView';
 
 type Tab = 'discover' | 'bookings' | 'manage';
 
@@ -49,6 +51,15 @@ export default function App() {
   const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
   const [eventModal, setEventModal] = useState<EventItem | 'new' | null>(null);
+  const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
+  const [savedIds, setSavedIds] = useState<number[]>(() => {
+    try {
+      const raw = localStorage.getItem('eventflow_saved');
+      return raw ? (JSON.parse(raw) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const load = useCallback(async (filters: Filters | null) => {
     setLoading(true);
@@ -91,6 +102,7 @@ export default function App() {
       setTab('discover');
       setError('');
       setMessage('');
+      setDetailEvent(null);
     };
     window.addEventListener('eventflow:unauthorized', onUnauthorized);
     return () => window.removeEventListener('eventflow:unauthorized', onUnauthorized);
@@ -100,12 +112,24 @@ export default function App() {
     if (user) void load(applied);
   }, [user, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('eventflow_saved', JSON.stringify(savedIds));
+    } catch {
+      // storage may be unavailable in private mode; saved state still works in memory
+    }
+  }, [savedIds]);
+
   function handleAuthenticated(nextUser: User) {
     setApplied(null);
     setTab('discover');
     setMessage('');
     setError('');
     setUser(nextUser);
+  }
+
+  function toggleSave(id: number) {
+    setSavedIds((ids) => toggleSavedIds(ids, id));
   }
 
   function logout() {
@@ -117,6 +141,7 @@ export default function App() {
     setTab('discover');
     setMessage('');
     setError('');
+    setDetailEvent(null);
   }
 
   function applyFilters(filters: Filters) {
@@ -290,12 +315,15 @@ export default function App() {
             events={events}
             loading={loading}
             initialFilters={applied}
+            savedIds={savedIds}
             onBook={(event) => {
               setModalError('');
               setBookingEvent(event);
             }}
             onApply={applyFilters}
             onReset={resetFilters}
+            onToggleSave={toggleSave}
+            onDetails={(event) => setDetailEvent(event)}
           />
         )}
 
@@ -366,6 +394,20 @@ export default function App() {
           error={modalError}
           onClose={() => { setSeatsEvent(null); setModalError(''); }}
           onConfirm={addSeats}
+        />
+      )}
+
+      {detailEvent && (
+        <EventDetailModal
+          event={detailEvent}
+          saved={savedIds.includes(detailEvent.id)}
+          onToggleSave={toggleSave}
+          onClose={() => setDetailEvent(null)}
+          onBook={() => {
+            setModalError('');
+            setBookingEvent(detailEvent);
+            setDetailEvent(null);
+          }}
         />
       )}
     </div>

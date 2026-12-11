@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, MapPin, Search, Sparkles, Ticket } from 'lucide-react';
+import { ArrowRight, CalendarDays, Heart, MapPin, Search, Sparkles, Ticket } from 'lucide-react';
 import type { EventItem, Filters } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
-import { availabilityLabel, countdownLabel, sortEvents, type SortKey } from '../lib/eventView';
+import { availabilityLabel, countdownLabel, featuredEvent, sortEvents, type SortKey } from '../lib/eventView';
 
 const EMPTY_FILTERS: Filters = {
   q: '',
@@ -20,27 +20,33 @@ type Props = {
   events: EventItem[];
   loading: boolean;
   initialFilters: Filters | null;
+  savedIds: number[];
   onBook: (event: EventItem) => void;
   onApply: (filters: Filters) => void;
   onReset: () => void;
+  onToggleSave: (id: number) => void;
+  onDetails: (event: EventItem) => void;
 };
 
-export default function Discover({ events, loading, initialFilters, onBook, onApply, onReset }: Props) {
+export default function Discover({ events, loading, initialFilters, savedIds, onBook, onApply, onReset, onToggleSave, onDetails }: Props) {
   const [filters, setFilters] = useState<Filters>(() => initialFilters ?? EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>('soonest');
   const [quickCategory, setQuickCategory] = useState('');
+  const [savedOnly, setSavedOnly] = useState(false);
 
   const update = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
   function apply(event?: React.FormEvent) {
     event?.preventDefault();
     setQuickCategory('');
+    setSavedOnly(false);
     onApply(filters);
   }
 
   function reset() {
     setFilters(EMPTY_FILTERS);
     setQuickCategory('');
+    setSavedOnly(false);
     setSort('soonest');
     onReset();
   }
@@ -50,7 +56,10 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
     return counts;
   }, {});
   const categories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
-  const visible = sortEvents(events, sort).filter((event) => !quickCategory || event.category === quickCategory);
+  const visible = sortEvents(events, sort).filter(
+    (event) => (!quickCategory || event.category === quickCategory) && (!savedOnly || savedIds.includes(event.id)),
+  );
+  const featured = featuredEvent(visible);
   const seatsOnSale = visible.reduce((total, event) => total + event.seats_available, 0);
 
   return (
@@ -74,6 +83,12 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
             <span className="proof-dot"></span>
             {visible.length} event{visible.length === 1 ? '' : 's'} · {seatsOnSale} seats on sale
           </div>
+          {featured && (
+            <button type="button" className="hero-featured" onClick={() => onDetails(featured)}>
+              <span>Featured · {featured.name}</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
         </div>
 
         <div className="hero-visual" aria-hidden="true">
@@ -81,12 +96,26 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
           <div className="hero-ring ring-two"></div>
           <div className="hero-blob"></div>
           <span className="hero-star">✳</span>
-          <div className="hero-ticket">
-            <div className="hero-ticket-top"><span>ADMIT ONE</span><Ticket size={16} /></div>
-            <div className="hero-ticket-name">GOOD<br />THINGS</div>
-            <div className="hero-ticket-meta"><span>2026</span><span>ANYWHERE</span></div>
+          <button
+            type="button"
+            className="hero-ticket"
+            onClick={() => featured && onDetails(featured)}
+            disabled={!featured}
+            aria-label={featured ? `View details for ${featured.name}` : 'No upcoming events'}
+          >
+            <div className="hero-ticket-top">
+              <span>{featured ? 'FEATURED EVENT' : 'ADMIT ONE'}</span>
+              <Ticket size={16} />
+            </div>
+            <div className={`hero-ticket-name${featured && featured.name.length > 16 ? ' long' : ''}`}>
+              {featured ? featured.name : 'GOOD THINGS'}
+            </div>
+            <div className="hero-ticket-meta">
+              <span>{featured ? `${dateParts(featured.starts_at).day} ${dateParts(featured.starts_at).month}` : '2026'}</span>
+              <span>{featured ? money(featured.ticket_price) : 'ANYWHERE'}</span>
+            </div>
             <div className="barcode"></div>
-          </div>
+          </button>
           <span className="hero-chip chip-one">MUSIC</span>
           <span className="hero-chip chip-two">IDEAS</span>
           <span className="hero-chip chip-three">LIVE</span>
@@ -168,6 +197,14 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
               {category} <span>{count}</span>
             </button>
           ))}
+          <button
+            type="button"
+            className={savedOnly ? 'active' : ''}
+            onClick={() => setSavedOnly((value) => !value)}
+            aria-pressed={savedOnly}
+          >
+            <Heart size={12} fill={savedOnly ? 'currentColor' : 'none'} /> Saved <span>{savedIds.length}</span>
+          </button>
         </div>
         <label className="sort-control">
           Sort by
@@ -192,6 +229,7 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
           const disabled = soldOut || started;
           const date = dateParts(event.starts_at);
           const spotlight = index === 0;
+          const isSaved = savedIds.includes(event.id);
           return (
             <article
               className={`event-card${soldOut ? ' is-soldout' : ''}${spotlight ? ' is-spotlight' : ''}`}
@@ -217,8 +255,22 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
                   <span className="countdown">{countdownLabel(event.starts_at)}</span>
                 </div>
                 {spotlight && <span className="spotlight-tag">Editor's pick</span>}
-                <h3>{event.name}</h3>
+                <div className="title-row">
+                  <h3>{event.name}</h3>
+                  <button
+                    type="button"
+                    className={`save-btn${isSaved ? ' saved' : ''}`}
+                    onClick={() => onToggleSave(event.id)}
+                    aria-label={isSaved ? `Remove ${event.name} from saved events` : `Save ${event.name}`}
+                    aria-pressed={isSaved}
+                  >
+                    <Heart size={15} fill={isSaved ? 'currentColor' : 'none'} />
+                  </button>
+                </div>
                 <p className="venue"><MapPin size={14} />{event.venue}</p>
+                <button type="button" className="details-link" onClick={() => onDetails(event)}>
+                  View details <ArrowRight size={12} />
+                </button>
                 <div className="event-bottom">
                   <div className="price-block">
                     <b>{money(event.ticket_price)}</b>
@@ -238,10 +290,19 @@ export default function Discover({ events, loading, initialFilters, onBook, onAp
 
       {!loading && visible.length === 0 && (
         <div className="empty">
-          <span className="empty-icon"><Ticket size={26} /></span>
-          <h3>No events found</h3>
-          <p>Try another search, or clear the filters to see the full lineup.</p>
-          <button className="primary" onClick={reset}>Reset filters</button>
+          <span className="empty-icon">{savedOnly ? <Heart size={26} /> : <Ticket size={26} />}</span>
+          <h3>{savedOnly ? 'No saved events yet' : 'No events found'}</h3>
+          <p>
+            {savedOnly
+              ? 'Tap the heart on an event to keep it here for later.'
+              : 'Try another search, or clear the filters to see the full lineup.'}
+          </p>
+          <button
+            className="primary"
+            onClick={savedOnly ? () => { setSavedOnly(false); setQuickCategory(''); } : reset}
+          >
+            {savedOnly ? 'Browse events' : 'Reset filters'}
+          </button>
         </div>
       )}
     </>
