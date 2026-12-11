@@ -1,0 +1,359 @@
+import { useCallback, useEffect, useState } from 'react';
+import { LayoutDashboard, Ticket, Settings, XCircle } from 'lucide-react';
+import {
+  clearSession,
+  getStoredUser,
+  getToken,
+  request,
+  updateStoredUser,
+  type Booking,
+  type EventInput,
+  type EventItem,
+  type Filters,
+  type User,
+} from './api';
+import Auth from './components/Auth';
+import Discover from './components/Discover';
+import Bookings from './components/Bookings';
+import AdminEvents from './components/AdminEvents';
+import BookingModal from './components/BookingModal';
+import EventModal from './components/EventModal';
+import SeatsModal from './components/SeatsModal';
+
+type Tab = 'discover' | 'bookings' | 'manage';
+
+function toQuery(filters: Filters) {
+  const params = new URLSearchParams();
+  const textKeys: (keyof Filters)[] = ['q', 'venue', 'category', 'min_price', 'max_price'];
+  for (const key of textKeys) {
+    const value = filters[key].trim();
+    if (value) params.set(key, value);
+  }
+  if (filters.start) params.set('start', new Date(`${filters.start}T00:00:00`).toISOString());
+  if (filters.end) params.set('end', new Date(`${filters.end}T23:59:59.999`).toISOString());
+  return params.toString();
+}
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(getStoredUser());
+  const [booting, setBooting] = useState(() => !!getToken() && !getStoredUser());
+  const [tab, setTab] = useState<Tab>('discover');
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [applied, setApplied] = useState<Filters | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [modalError, setModalError] = useState('');
+  const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
+  const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
+  const [eventModal, setEventModal] = useState<EventItem | 'new' | null>(null);
+
+  const load = useCallback(async (filters: Filters | null) => {
+    setLoading(true);
+    setError('');
+    try {
+      const query = filters ? `?${toQuery(filters)}` : '';
+      const [nextEvents, nextBookings] = await Promise.all([
+        request<EventItem[]>(filters ? `/api/events/search${query}` : '/api/events'),
+        request<Booking[]>('/api/bookings/me'),
+      ]);
+      setEvents(nextEvents);
+      setBookings(nextBookings);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!booting) return;
+    request<User>('/api/auth/me')
+      .then((profile) => {
+        updateStoredUser(profile);
+        setUser(profile);
+      })
+      .catch(() => {
+        clearSession();
+        setUser(null);
+      })
+      .finally(() => setBooting(false));
+  }, [booting]);
+
+  useEffect(() => {
+    if (user) void load(applied);
+  }, [user, load]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function handleAuthenticated(nextUser: User) {
+    setApplied(null);
+    setTab('discover');
+    setMessage('');
+    setError('');
+    setUser(nextUser);
+  }
+
+  function logout() {
+    clearSession();
+    setUser(null);
+    setEvents([]);
+    setBookings([]);
+    setApplied(null);
+    setTab('discover');
+    setMessage('');
+    setError('');
+  }
+
+  function applyFilters(filters: Filters) {
+    setApplied(filters);
+    void load(filters);
+  }
+
+  function resetFilters() {
+    setApplied(null);
+    void load(null);
+  }
+
+  function openTab(next: Tab) {
+    setTab(next);
+    if (next === 'manage') {
+      void load(null);
+    } else if (next === 'discover') {
+      void load(applied);
+    }
+  }
+
+  async function confirmBooking(tickets: number) {
+    if (!bookingEvent) return;
+    setBusy(true);
+    setModalError('');
+    try {
+      await request(`/api/events/${bookingEvent.id}/book`, {
+        method: 'POST',
+        body: JSON.stringify({ tickets }),
+      });
+      setMessage(`Booking confirmed for ${bookingEvent.name}. Your plans just got better!`);
+      setBookingEvent(null);
+      await load(applied);
+    } catch (err) {
+      setModalError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelBooking(booking: Booking) {
+    if (!window.confirm(`Cancel ${booking.tickets} ticket(s) for "${booking.event_name ?? 'this event'}"?`)) return;
+    setBusy(true);
+    setError('');
+    try {
+      await request(`/api/bookings/${booking.id}/cancel`, { method: 'POST' });
+      setMessage('Booking cancelled and seats released.');
+      await load(applied);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveEvent(input: EventInput) {
+    const editing = eventModal && eventModal !== 'new' ? eventModal : null;
+    setBusy(true);
+    setModalError('');
+    try {
+      if (editing) {
+        await request(`/api/events/${editing.id}`, { method: 'PUT', body: JSON.stringify(input) });
+      } else {
+        await request('/api/events', { method: 'POST', body: JSON.stringify(input) });
+      }
+      setEventModal(null);
+      setMessage(editing ? 'Event updated.' : 'Event created.');
+      await load(null);
+    } catch (err) {
+      setModalError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteEvent(event: EventItem) {
+    if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) return;
+    setBusy(true);
+    setError('');
+    try {
+      await request(`/api/events/${event.id}`, { method: 'DELETE' });
+      setMessage('Event deleted.');
+      await load(null);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addSeats(seats: number) {
+    if (!seatsEvent) return;
+    setBusy(true);
+    setModalError('');
+    try {
+      await request(`/api/events/${seatsEvent.id}/add-seats`, {
+        method: 'POST',
+        body: JSON.stringify({ seats }),
+      });
+      setMessage(`${seats} seat(s) added to ${seatsEvent.name}.`);
+      setSeatsEvent(null);
+      await load(null);
+    } catch (err) {
+      setModalError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (booting) {
+    return (
+      <div className="splash">
+        <span className="brand-icon"><Ticket /></span>
+        <p>Loading EventFlow…</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Auth onAuthenticated={handleAuthenticated} />;
+  }
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-icon"><Ticket /></span>
+          <span className="brand-word">eventflow</span>
+          <span className="brand-tag">LIVE / 2026</span>
+        </div>
+        <nav aria-label="Primary">
+          <button className={tab === 'discover' ? 'active' : ''} onClick={() => openTab('discover')}>
+            <LayoutDashboard size={16} /> Discover
+          </button>
+          <button className={tab === 'bookings' ? 'active' : ''} onClick={() => openTab('bookings')}>
+            <Ticket size={16} /> My bookings <span className="count">{bookings.length}</span>
+          </button>
+          {user.role === 'admin' && (
+            <button className={tab === 'manage' ? 'active' : ''} onClick={() => openTab('manage')}>
+              <Settings size={16} /> Manage
+            </button>
+          )}
+        </nav>
+        <div className="topbar-end">
+          <span className="user-chip">
+            <span className="user-dot">{user.name.slice(0, 1).toUpperCase()}</span>
+            <span>{user.name.split(' ')[0]}</span>
+            {user.role === 'admin' && <em>Admin</em>}
+          </span>
+          <button className="logout" onClick={logout}>Sign out</button>
+        </div>
+      </header>
+
+      <main className="content" id="main-content">
+        {message && (
+          <div className="notice" role="status" aria-live="polite">
+            <span>{message}</span>
+            <button onClick={() => setMessage('')} aria-label="Dismiss"><XCircle size={16} /></button>
+          </div>
+        )}
+        {error && (
+          <div className="notice error" role="alert">
+            <span>{error}</span>
+            <button onClick={() => setError('')} aria-label="Dismiss"><XCircle size={16} /></button>
+          </div>
+        )}
+
+        {tab === 'discover' && (
+          <Discover
+            events={events}
+            loading={loading}
+            initialFilters={applied}
+            onBook={(event) => {
+              setModalError('');
+              setBookingEvent(event);
+            }}
+            onApply={applyFilters}
+            onReset={resetFilters}
+          />
+        )}
+
+        {tab === 'bookings' && (
+          <Bookings
+            bookings={bookings}
+            loading={loading}
+            busy={busy}
+            onCancel={cancelBooking}
+            onExplore={() => openTab('discover')}
+          />
+        )}
+
+        {tab === 'manage' && user.role === 'admin' && (
+          <AdminEvents
+            events={events}
+            loading={loading}
+            onCreate={() => {
+              setModalError('');
+              setEventModal('new');
+            }}
+            onEdit={(event) => {
+              setModalError('');
+              setEventModal(event);
+            }}
+            onAddSeats={(event) => {
+              setModalError('');
+              setSeatsEvent(event);
+            }}
+            onDelete={deleteEvent}
+          />
+        )}
+
+        <footer>
+          <span className="footer-brand"><span className="brand-icon mini"><Ticket /></span> eventflow</span>
+          <span>Independent ticketing for curious people.</span>
+          <span>© 2026 · Built with care</span>
+        </footer>
+      </main>
+
+      {bookingEvent && (
+        <BookingModal
+          key={bookingEvent.id}
+          event={bookingEvent}
+          busy={busy}
+          error={modalError}
+          onClose={() => { setBookingEvent(null); setModalError(''); }}
+          onConfirm={confirmBooking}
+        />
+      )}
+
+      {eventModal && (
+        <EventModal
+          key={eventModal === 'new' ? 'new' : eventModal.id}
+          initial={eventModal === 'new' ? null : eventModal}
+          busy={busy}
+          error={modalError}
+          onClose={() => { setEventModal(null); setModalError(''); }}
+          onSubmit={saveEvent}
+        />
+      )}
+
+      {seatsEvent && (
+        <SeatsModal
+          key={seatsEvent.id}
+          event={seatsEvent}
+          busy={busy}
+          error={modalError}
+          onClose={() => { setSeatsEvent(null); setModalError(''); }}
+          onConfirm={addSeats}
+        />
+      )}
+    </div>
+  );
+}
