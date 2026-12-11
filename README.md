@@ -268,6 +268,19 @@ cd backend
 It preserves accounts but resets demo events, shows, holds and bookings. The seed creates standing
 room, straight-row theatre/workshop, circular stadium and half-circle comedy examples.
 
+## Run 24/7
+
+The repo includes a single production container and a Render blueprint. FastAPI serves the React
+build and the API from the same origin, so there is no separate static host or CORS setup.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/LOKESHPJ/eventflow-incubyte)
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-click steps, environment variables and the Render
+Shell seed command.
+
+> Render's free web plan sleeps after inactivity. Use the Starter web plan and Basic Postgres for a
+> true 24/7 service.
+
 ## Run locally (SQLite)
 
 ### Backend

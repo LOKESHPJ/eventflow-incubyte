@@ -1,73 +1,125 @@
-# EventFlow — Local Deployment
+# EventFlow Deployment
 
-Deployed on this machine (Windows) on 11 December 2026.
+## Local development
 
-## URLs
-- Web app: http://127.0.0.1:5173
-- API docs: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
-- Readiness check: http://127.0.0.1:8000/ready
-
-Both services bind to `127.0.0.1` only, so they are not reachable from other machines.
-
-## Accounts
-- Admin: `admin@eventflow.dev` / `EventFlow2026!`
-- Normal user: `user@eventflow.dev` / `UserFlow2026!`
-
-The admin account can manage events; the normal account can only browse and book.
-
-## Seeded data
-- **Neon Nights Live** — 31 Dec 2026, 7:30 pm, Skyline Arena, Music
-- **Cloud Native Summit** — 18 Feb 2027, 9:00 am, Convention Centre, Conference
-
-## Project location
-`C:\Users\acer\eventflow-incubyte`
-
-## Start / restart
 ```powershell
 cd C:\Users\acer\eventflow-incubyte
-.\run-backend.ps1      # terminal 1 -> API on :8000
-.\run-frontend.ps1     # terminal 2 -> built SPA on :5173
+.\run-backend.ps1      # API on :8000
+.\run-frontend.ps1     # built SPA on :5173
 ```
 
-The frontend script serves the production build in `frontend/dist`. After changing frontend code,
-run `npm run build` in `frontend/` before restarting it. Stop a service with `Ctrl+C`.
+- App: <http://127.0.0.1:5173>
+- API docs: <http://127.0.0.1:8000/docs>
+- Health: <http://127.0.0.1:8000/health>
+- Readiness: <http://127.0.0.1:8000/ready>
 
-## Configuration
-`backend/.env` (gitignored) holds the SQLite URL, a generated `JWT_SECRET`, the token lifetime and
-allowed CORS origins (`http://localhost:5173`, `http://127.0.0.1:5173`). The app loads it
-automatically through `python-dotenv`.
+Accounts:
 
-Database: `backend/eventflow.db` (SQLite). Delete it to start fresh; tables are created on boot.
+- Admin: `admin@eventflow.dev` / `EventFlow2026!`
+- User: `user@eventflow.dev` / `UserFlow2026!`
 
-## What was implemented for the assessment
-- Expanded the backend suite from 9 to 32 tests (99% coverage) covering every business rule.
-- Added `GET /api/auth/me` so the SPA can restore the signed-in role after a reload.
-- Added event details to booking responses and fixed UTC timestamp serialization (SQLite drops the
-  timezone marker, which previously shifted displayed times).
-- Added liveness/readiness probes, request IDs, timing logs and security headers.
-- Rebuilt the SPA into components with:
-  - registration and login,
-  - venue/category/price/date filters,
-  - an accessible ticket-quantity booking dialog,
-  - a bookings page with event names and cancellation only while valid,
-  - an admin workspace for create, edit, delete and add seats.
-- Added keyboard/Escape handling, focus rings and a skip link.
-- Added frontend unit tests, GitHub Actions CI, screenshots, a test report, requirement
-  traceability (`docs/assessment-compliance.md`), architecture diagrams and the exported AI session.
+Rebuild the demo catalogue and all venue layouts:
 
-## Verification performed
-- Backend: 32 passed, 99% coverage.
-- Frontend: 21 unit tests passed and the production build succeeds.
-- Browser end-to-end: normal-user role gating, filters, booking, cancellation, admin create/edit/
-  add-seats/delete, timezone display and zero console errors.
-- The TDD history is complete: every feature has a red test commit followed by a green implementation commit, with refactor commits for email normalization, event lookup and UTC handling.
+```powershell
+cd backend
+.venv\Scripts\python.exe seed_seating.py
+```
 
-## Going to the public internet
-This is a local deployment. The repository includes Docker Compose for PostgreSQL, but Docker and
-cloud CLIs are not installed here and no cloud credentials are available. A public deployment would
-also need:
-- a strong `JWT_SECRET` and the real frontend origin in `CORS_ORIGINS`,
-- PostgreSQL instead of SQLite,
-- HTTPS and a production static host instead of the Vite preview server,
-- removal of the seeded demo accounts and data.
+The seed preserves accounts but resets demo events, shows, holds and bookings.
+
+## 24/7 public deployment — Render
+
+The repository now includes a single production container:
+
+- React is built in a Node stage.
+- FastAPI serves the built SPA and the API from the **same origin**.
+- No separate static host and no CORS setup are needed.
+- `render.yaml` provisions the web service and a managed PostgreSQL database.
+
+### One-click blueprint
+
+1. Sign in to <https://render.com>.
+2. Open the blueprint link:
+
+   <https://render.com/deploy?repo=https://github.com/LOKESHPJ/eventflow-incubyte>
+
+3. Render reads `render.yaml` and asks you to apply it.
+4. Keep the **Starter** web plan and **Basic 256 MB** Postgres plan for an always-on
+   service. Render's free web plan spins down after inactivity, so it is not 24/7.
+5. Deploy. Wait for the `/health` check to pass.
+6. Open the Render **Shell** for the web service and run once:
+
+   ```bash
+   python seed_seating.py
+   ```
+
+   This creates the eight demo events and the demo accounts.
+7. Open the generated URL, for example:
+
+   ```text
+   https://eventflow-xxxx.onrender.com
+   ```
+
+### Why this is 24/7
+
+- The app runs on Render's infrastructure, not on this Windows machine.
+- The Quick Tunnel and local Python servers are no longer involved.
+- PostgreSQL is managed and persists independently of the web process.
+- The Starter web plan stays awake; the free plan does not.
+
+### Environment variables
+
+`render.yaml` sets these automatically:
+
+| Variable | Source |
+| --- | --- |
+| `DATABASE_URL` | Render PostgreSQL connection string |
+| `JWT_SECRET` | Generated by Render |
+| `CORS_ORIGINS` | `*` — same-origin deployment, so CORS is not used |
+| `HOLD_MINUTES` | `10` |
+| `MAX_TICKETS_PER_HOLD` | `10` |
+
+For a real production launch, replace the demo accounts, rotate `JWT_SECRET`, and set
+`CORS_ORIGINS` to the exact public URL.
+
+## Manual Docker deployment (VPS or any container host)
+
+```bash
+docker build -t eventflow .
+docker run -d --name eventflow \
+  -p 8000:8000 \
+  -e JWT_SECRET="replace-with-a-long-random-secret" \
+  -e DATABASE_URL="postgresql+psycopg://user:pass@host:5432/eventflow" \
+  eventflow
+```
+
+The image exposes one port. FastAPI serves:
+
+- `/api/*` — JSON API
+- `/assets/*` — built JS/CSS
+- everything else — the SPA shell
+
+Put Caddy/Nginx/Cloudflare in front for HTTPS.
+
+## Production-mode verification
+
+The same-origin build was tested locally by serving `frontend/dist` as `backend/static`:
+
+```text
+GET /              -> 200 text/html
+GET /assets/*.js   -> 200
+GET /some/route    -> 200 (SPA fallback)
+GET /api/nope      -> 404 (API path is not swallowed by the SPA)
+GET /health        -> 200 {"status":"ok"}
+```
+
+Browser check: login, eight events, standing-room buttons, seated layouts and the
+circular stadium map all worked from `http://127.0.0.1:8000`.
+
+## What is still required for a real launch
+
+- Replace demo accounts and passwords.
+- Use a paid always-on plan (or a VPS) — free tiers sleep.
+- Add a custom domain and HTTPS.
+- Add backups and monitoring for PostgreSQL.
+- Real payments and email/QR delivery are still outside the demo scope.
