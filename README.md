@@ -1,0 +1,272 @@
+# EventFlow — Event Ticket Booking System
+
+A full-stack event ticket booking platform built for the Incubyte TDD kata. Users can discover
+events, filter them, book tickets and manage their bookings. Admins can create, update and delete
+events and add seats. The backend is test-driven, and the repository includes CI, screenshots and
+a test report.
+
+Every requirement in the brief is tracked in
+[docs/assessment-compliance.md](docs/assessment-compliance.md), including the six Incubyte guiding
+principles. Design decisions are documented in [docs/architecture.md](docs/architecture.md).
+
+## Screenshots
+
+| Sign in | Discover and filter |
+| --- | --- |
+| ![Sign in](docs/screenshots/01-login.jpeg) | ![Discover](docs/screenshots/02-discover.jpeg) |
+
+| Book tickets | My bookings |
+| --- | --- |
+| ![Booking](docs/screenshots/03-booking.jpeg) | ![My bookings](docs/screenshots/04-my-bookings.jpeg) |
+
+| Admin workspace | Create event |
+| --- | --- |
+| ![Admin](docs/screenshots/05-admin.jpeg) | ![Create event](docs/screenshots/06-create-event.jpeg) |
+
+## Stack
+
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
+- **Database:** PostgreSQL (Docker Compose) or SQLite (local quick start)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, lucide-react
+- **Tests:** pytest + FastAPI TestClient (99% backend coverage), Vitest
+- **DevOps:** Docker Compose, GitHub Actions
+
+## Features
+
+### Authentication
+- Register and log in with email and password (minimum 8 characters, unique email).
+- JWT bearer tokens secure every event, booking and profile endpoint.
+- `GET /api/auth/me` restores the signed-in profile, including the admin role.
+
+### Events
+- Browse all upcoming events; past events are hidden from the list.
+- Search and filter by name, venue, category, price range and date range.
+- Admins can create, update and delete events and add seats.
+- Event codes are unique; duplicates are rejected with a clear `409` error.
+- Deleting an event with booking history is blocked to preserve records.
+
+### Bookings
+- Book a whole number of tickets (`>= 1`) without exceeding available seats.
+- Seat reservation uses a conditional `UPDATE`, so concurrent requests cannot oversell.
+- Past events cannot be booked.
+- Every booking snapshots the user, event, ticket count, total price, booking time and status.
+- Users only see their own bookings.
+- Only the booking owner can cancel, only before the event starts, and only once.
+- Cancelling returns the tickets to the event's available seats.
+- The UI disables booking for sold-out or started events and only offers Cancel when it is valid.
+
+### Admin provisioning
+The first registered account is a normal user. Promote an account with SQL:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
+```
+
+For SQLite from `backend/`:
+
+```bash
+python -c "import sqlite3; c=sqlite3.connect('eventflow.db'); c.execute(\"UPDATE users SET role='admin' WHERE email='admin@example.com'\"); c.commit()"
+```
+
+## Run locally (SQLite)
+
+### Backend
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+The API runs at <http://127.0.0.1:8000>. Interactive docs: <http://127.0.0.1:8000/docs>.
+Health check: <http://127.0.0.1:8000/health>.
+
+`.env` is loaded automatically. Set `JWT_SECRET` to a long random value and keep `.env` out of Git.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL (default <http://localhost:5173>). The UI expects the API at
+`http://127.0.0.1:8000`; override it with `VITE_API_URL` when needed.
+
+### Run the tests
+
+```bash
+# Backend — 32 tests, 99% coverage
+cd backend
+pytest -q --cov=app --cov-report=term-missing
+
+# Frontend — formatting and cancellation rules
+cd frontend
+npm test
+npm run build
+```
+
+Full results: [docs/test-report.md](docs/test-report.md).
+
+## Run with Docker Compose (PostgreSQL)
+
+```bash
+docker compose up --build
+```
+
+- API: <http://localhost:8000/docs>
+- Frontend: <http://localhost:5173>
+
+Before deploying anywhere public, replace `JWT_SECRET`, the database password and the CORS origin
+in `docker-compose.yml`.
+
+## Operations
+
+- `GET /health` is the liveness probe; `GET /ready` also executes `SELECT 1` and returns `503` when
+  the database is unavailable.
+- Every response carries an `X-Request-ID` (client-supplied or generated), plus `nosniff`,
+  `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` headers.
+- Each request emits one timing log line with method, path, status, duration and request id.
+- OpenAPI docs are grouped by Operations, Authentication, Events and Bookings at `/docs`.
+- The page includes labelled controls, dialog semantics, Escape-to-close, visible focus rings and a
+  skip link.
+
+## API
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | Create an account |
+| POST | `/api/auth/login` | Public | Obtain a JWT |
+| GET | `/api/auth/me` | User | Current profile and role |
+| GET | `/api/events` | User | List upcoming events |
+| GET | `/api/events/search` | User | Filter by `q`, `venue`, `category`, `min_price`, `max_price`, `start`, `end` |
+| POST | `/api/events` | Admin | Create an event |
+| PUT | `/api/events/{id}` | Admin | Update an event |
+| DELETE | `/api/events/{id}` | Admin | Delete an event without bookings |
+| POST | `/api/events/{id}/add-seats` | Admin | Increase availability |
+| POST | `/api/events/{id}/book` | User | Book `{ "tickets": 2 }` |
+| GET | `/api/bookings/me` | User | Own bookings |
+| POST | `/api/bookings/{id}/cancel` | Owner | Cancel before the event starts |
+
+## Project structure
+
+```text
+backend/
+  app/
+    main.py          # routes and business rules
+    models.py        # SQLAlchemy models
+    schemas.py       # request/response models
+    security.py      # hashing and JWTs
+    dependencies.py  # current user / admin guards
+    config.py        # environment settings
+    database.py      # engine and session
+  tests/test_api.py  # API and business-rule tests
+frontend/
+  src/
+    components/      # Auth, Discover, Bookings, Admin, modals
+    lib/format.ts    # currency, dates, cancellation rules
+    api.ts           # typed API client and session storage
+    App.tsx          # shell and state orchestration
+docs/
+  screenshots/       # final application screenshots
+  architecture.md    # diagrams, decisions and trade-offs
+  assessment-compliance.md  # every brief requirement -> evidence
+  test-report.md     # test results and coverage
+  test-output.txt    # raw pytest output
+prompts/             # exported AI session history
+```
+
+## Design notes
+
+- **Editorial design system.** Fraunces display type, Manrope interface type, a forest/lime/coral
+  palette, poster-style event cards, perforated ticket stubs, a live ticker and restrained motion
+  (with `prefers-reduced-motion` support). The layout is responsive from 430px to desktop.
+- **Atomic seat updates.** Booking runs `UPDATE events SET seats_available = seats_available - :n
+  WHERE id = :id AND seats_available >= :n` and checks `rowcount`, which avoids lost updates even
+  with concurrent requests.
+- **Price snapshot.** `total_price` is calculated from the event price at booking time, so later
+  price changes do not rewrite history.
+- **UTC storage, local display.** The API always returns timezone-aware UTC timestamps; the UI
+  converts them to the viewer's local time.
+- **Explicit authorization.** `current_user` and `admin_user` dependencies keep role checks out of
+  the handlers, and ownership is checked on cancellation.
+- **Operable by default.** Health and readiness probes, request IDs, timing logs and security
+  headers are part of the service, not an afterthought.
+- **Accessible UI.** Forms are labelled, dialogs announce their role, Escape closes them, focus is
+  visible and a skip link bypasses navigation.
+
+## TDD workflow
+
+The backend suite covers every rule in the brief: authentication, admin-only operations, unique
+event codes, event listing/search, ticket validation, overbooking, past events, price snapshots,
+booking ownership, double cancellation, cancellation after start, and seat restoration.
+
+The history follows Red → Green → Refactor feature by feature. Each test commit fails when checked
+out, and the next implementation commit turns the suite green. For example, the registration tests
+fail (6 failures) before the auth router exists and pass (10 tests) in the next commit. Event
+management goes from 8 failures to 18 passing; search 2 → 20; booking 7 → 27; cancellation 3 → 30;
+booking details and UTC serialization 2 → 32. Auth, events and UTC handling also have explicit
+refactor commits. The same pattern is used for the frontend helper tests: they fail before the
+client exists and pass with the SPA commit.
+
+You can inspect the pattern with `git log --oneline` or check out any `test:` commit and run the
+suite to see the red state.
+
+## The six guiding principles in practice
+
+- **Relentless Pursuit of Quality with Pragmatism** — every business rule has a test, coverage is
+  99%, and the booking rule uses one correct conditional `UPDATE` instead of unnecessary locking.
+- **Extreme Ownership** — explicit error codes, health/readiness probes, request IDs, security
+  headers, documented limitations and a runbook.
+- **Proactive Collaboration** — a complete README, architecture diagrams, API table, PR template,
+  CI workflow and small reviewable commits.
+- **Active Pursuit of Mastery** — typed contracts across the stack, atomic SQL, JWT auth, responsive
+  design, browser-driven verification and a documented list of future improvements.
+- **Give, Invite, and Act on Feedback** — the assessment feedback was acted on directly (admin UI,
+  filters, booking dialog, cancellation rules, screenshots, test report, AI history).
+- **Create Ecstatic Customers** — transparent availability, clear totals, friendly empty states,
+  keyboard-accessible dialogs and cancellation only when it is genuinely possible.
+
+The detailed evidence for each principle is in
+[docs/assessment-compliance.md](docs/assessment-compliance.md#7-incubytes-six-guiding-principles--evidence-in-this-repository).
+
+## My AI Usage
+
+**Tools used**
+- **ChatGPT** — used by the original project scaffold for architecture planning, the initial
+  implementation, tests and documentation (as disclosed in the starter README).
+- **OpenCode with DeepSeek V4.1 Flash** — used in this session to finish the assessment: expanding
+  the backend test suite, fixing the timezone bug, building the admin workspace, search filters,
+  booking dialog and bookings page, adding frontend unit tests and CI, and writing the docs.
+
+**How I used the tools**
+- I asked the agent to read the assessment PDF and compare it with the existing application, then
+  close the gaps rather than rewrite everything.
+- I used tests as the contract: the agent added failing tests for booking details, profile restore
+  and UTC timestamps, ran them to confirm red, implemented the change and ran the suite to green.
+- I used the browser automation to exercise the real UI (admin create/edit/delete, add seats,
+  booking, cancellation, role-based navigation) before trusting the implementation.
+- I reviewed the generated code, changed the design where needed, and kept the project running
+  locally so every flow could be checked end to end.
+
+**Reflection**
+AI dramatically shortened the loop from requirement to working software, especially for
+boilerplate UI and repetitive tests. The risk is accepting plausible-looking code without proving
+it. The timezone bug is a good example: the UI looked correct until an event was created and
+displayed at the wrong hour. Writing the assertion first, seeing it fail, and then fixing the
+serializer made the change trustworthy. I am responsible for understanding and maintaining every
+file in this repository.
+
+The complete, unedited OpenCode session export is in
+[`prompts/`](prompts/), along with the original AI-usage note.
+
+## Submission notes
+
+- The repository is self-contained; no secrets or local databases are committed.
+- Run `git bundle create <your-name>.bundle --all` from the project root if submitting a bundle.
+- Deployment notes for the local preview are in [DEPLOYMENT.md](DEPLOYMENT.md).
