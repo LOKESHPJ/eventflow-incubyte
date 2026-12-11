@@ -104,6 +104,11 @@ export default function App() {
   }, [booting]);
 
   useEffect(() => {
+    document.body.classList.add('future');
+    return () => document.body.classList.remove('future');
+  }, []);
+
+  useEffect(() => {
     const onUnauthorized = () => {
       setUser(null);
       setEvents([]);

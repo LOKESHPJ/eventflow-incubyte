@@ -97,9 +97,9 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
       <section className="hero">
         <div className="hero-aurora" aria-hidden="true"></div>
         <div className="hero-copy">
-          <p className="eyebrow"><Sparkles size={13} /> CURATED LIVE EXPERIENCES</p>
+          <p className="eyebrow"><Sparkles size={13} /> THE LIVE SIGNAL · 2026</p>
           <h1>Life happens<br /><em>out there.</em></h1>
-          <p className="hero-sub">Find the events, people and experiences that make your calendar worth opening.</p>
+          <p className="hero-sub">One signal. Every room. Find the events, people and experiences worth leaving the house for.</p>
           <form className="searchbar" onSubmit={apply}>
             <Search size={18} />
             <input
@@ -113,6 +113,11 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
           <div className="hero-proof">
             <span className="proof-dot"></span>
             {visible.length} event{visible.length === 1 ? '' : 's'} · {seatsOnSale} seats on sale
+          </div>
+          <div className="hero-signal-row">
+            <span>LIVE AVAILABILITY</span>
+            <span>SMART MATCH</span>
+            <span>NO FAKE URGENCY</span>
           </div>
           {featured && (
             <button type="button" className="hero-featured" onClick={() => onDetails(featured)}>
@@ -150,6 +155,34 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
           <span className="hero-chip chip-one">MUSIC</span>
           <span className="hero-chip chip-two">IDEAS</span>
           <span className="hero-chip chip-three">LIVE</span>
+        </div>
+      </section>
+
+      <section className="flow-intel" aria-labelledby="flow-intel-title">
+        <div className="flow-intel-copy">
+          <p className="eyebrow">FLOW INTELLIGENCE</p>
+          <h3 id="flow-intel-title">Tell us the vibe.<br />We’ll find the room.</h3>
+          <p>Real availability, exact seats and Smart Match. No fake urgency, no filler.</p>
+        </div>
+        <div className="flow-vibes" role="group" aria-label="Choose a vibe">
+          {CATEGORY_CARDS.map((category, index) => (
+            <button
+              key={category.label}
+              className={quickCategory === category.category ? 'active' : ''}
+              onClick={() => pickCategory(category.category)}
+            >
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              {category.label}
+            </button>
+          ))}
+        </div>
+        <div className="flow-signal">
+          <span className="signal-label"><i /> LIVE SIGNAL</span>
+          <b>{featured?.name ?? 'No upcoming events'}</b>
+          <small>{featured ? `${featured.venue} · ${formatDateTime(featured.starts_at)}` : 'Check back soon'}</small>
+          <button onClick={() => featured && onDetails(featured)} disabled={!featured}>
+            Open event <ArrowRight size={13} />
+          </button>
         </div>
       </section>
 
