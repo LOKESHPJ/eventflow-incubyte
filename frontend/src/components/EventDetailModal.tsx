@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Heart, MapPin, Ticket, X } from 'lucide-react
 import type { EventItem } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
 import { availabilityLabel, eventBlurb } from '../lib/eventView';
+import { eventImage } from '../lib/eventMedia';
 
 type Props = {
   event: EventItem;
@@ -18,6 +19,7 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
   const started = hasStarted(event.starts_at);
   const disabled = soldOut || started;
   const tone = event.id % 4;
+  const photo = eventImage(event.category);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -36,14 +38,20 @@ export default function EventDetailModal({ event, saved, onClose, onBook, onTogg
         aria-labelledby="detail-title"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className={`detail-art art-${tone}`}>
-          <div className="art-ring"></div>
-          <div className="art-shape"></div>
+        <div className={`detail-art event-art art-${tone}${photo ? ' has-photo' : ''}`}>
+          {photo ? (
+            <img className="event-photo" src={photo} alt="" />
+          ) : (
+            <>
+              <div className="art-ring"></div>
+              <div className="art-shape"></div>
+              <span className="art-symbol">{['✳', '♫', '◈', '✺'][tone]}</span>
+            </>
+          )}
           <div className="art-top">
             <span className="category">{event.category}</span>
             <span className="art-number">{event.event_code}</span>
           </div>
-          <span className="art-symbol">{['✳', '♫', '◈', '✺'][tone]}</span>
           <span className="art-word">{event.name.split(' ')[0]}</span>
           <div className="art-date"><b>{date.day}</b><span>{date.month}</span></div>
           <span className="detail-stamp">ADMIT ONE</span>

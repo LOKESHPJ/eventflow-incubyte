@@ -83,6 +83,7 @@ principles. Design decisions are documented in [docs/architecture.md](docs/archi
 - Search and filter by name, venue, category, price range and date range.
 - Quick category chips, price/date sorting, countdowns and live availability signals.
 - A featured-event pass in the hero and a full event-detail view with booking and saving.
+- Event cards use local category photography with a dark editorial overlay, so the lineup feels like a real listing rather than placeholders.
 - A photographic category craft above the lineup — tap Live music, Big ideas, Theatre, Sports, Comedy or Workshops to filter the lineup and jump to the events.
 - Save events locally and filter the lineup by **Saved**.
 - Admins can create, update and delete events and add seats.

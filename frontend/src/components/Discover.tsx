@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Heart, MapPin, Search, Sparkles, Ticket } fro
 import type { EventItem, Filters } from '../api';
 import { dateParts, formatDateTime, hasStarted, money } from '../lib/format';
 import { availabilityLabel, countdownLabel, featuredEvent, sortEvents, type SortKey } from '../lib/eventView';
+import { eventImage } from '../lib/eventMedia';
 
 const EMPTY_FILTERS: Filters = {
   q: '',
@@ -267,20 +268,27 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
           const date = dateParts(event.starts_at);
           const spotlight = index === 0;
           const isSaved = savedIds.includes(event.id);
+          const photo = eventImage(event.category);
           return (
             <article
               className={`event-card${soldOut ? ' is-soldout' : ''}${spotlight ? ' is-spotlight' : ''}`}
               key={event.id}
               style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
             >
-              <div className={`event-art art-${index % 4}`}>
-                <div className="art-ring"></div>
-                <div className="art-shape"></div>
+              <div className={`event-art art-${index % 4}${photo ? ' has-photo' : ''}`}>
+                {photo ? (
+                  <img className="event-photo" src={photo} alt="" loading="lazy" />
+                ) : (
+                  <>
+                    <div className="art-ring"></div>
+                    <div className="art-shape"></div>
+                    <span className="art-symbol">{['✳', '♫', '◈', '✺'][index % 4]}</span>
+                  </>
+                )}
                 <div className="art-top">
                   <span className="category">{event.category}</span>
                   <span className="art-number">{String(index + 1).padStart(2, '0')}</span>
                 </div>
-                <span className="art-symbol">{['✳', '♫', '◈', '✺'][index % 4]}</span>
                 <span className="art-word">{event.name.split(' ')[0]}</span>
                 <div className="art-date"><b>{date.day}</b><span>{date.month}</span></div>
                 {soldOut && <span className="sold-stamp">Sold out</span>}

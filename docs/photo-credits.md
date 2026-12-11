@@ -12,6 +12,7 @@ stored locally in `frontend/public/categories/` so the app has no runtime depend
 | Sports | `photo-1461896836934-ffe607ba8211` |
 | Comedy | `photo-1516280440614-37939bbacd81` |
 | Workshops | `photo-1524178232363-1fb2b075b655` |
+| Party / Pub | `photo-1492684223066-81342ee5ff30` |
 
 Source URLs follow the form
 `https://images.unsplash.com/<photo-id>?w=900&h=600&fit=crop&fm=jpg&q=80`.

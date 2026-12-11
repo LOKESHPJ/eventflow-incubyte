@@ -1,6 +1,7 @@
-import { CalendarDays, MapPin, Pencil, Plus, Trash2, Ticket } from 'lucide-react';
+﻿import { CalendarDays, MapPin, Pencil, Plus, Trash2, Ticket } from 'lucide-react';
 import type { EventItem } from '../api';
 import { dateParts, formatDateTime, money } from '../lib/format';
+import { eventImage } from '../lib/eventMedia';
 
 type Props = {
   events: EventItem[];
@@ -66,21 +67,23 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
         </section>
       )}
 
-      {loading && <p className="muted">Loading events…</p>}
+      {loading && <p className="muted">Loading eventsâ€¦</p>}
 
       <div className="admin-list">
         {events.map((event, index) => {
           const date = dateParts(event.starts_at);
+          const photo = eventImage(event.category);
           return (
             <article className="admin-row" key={event.id}>
               <span className="admin-index">{String(index + 1).padStart(2, '0')}</span>
               <div className="admin-main">
                 <div className="admin-title">
+                  {photo && <img className="admin-thumb" src={photo} alt="" loading="eager" />}
                   <b>{event.name}</b>
                   <span className="code">{event.event_code}</span>
                 </div>
                 <span><CalendarDays size={13} /> {formatDateTime(event.starts_at)}</span>
-                <span><MapPin size={13} /> {event.venue} · {event.category}</span>
+                <span><MapPin size={13} /> {event.venue} Â· {event.category}</span>
               </div>
               <div className="admin-date">
                 <b>{date.day}</b>
