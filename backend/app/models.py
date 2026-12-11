@@ -39,3 +39,11 @@ class Booking(Base):
     status: Mapped[str] = mapped_column(String(20), default="confirmed")
     user = relationship("User", back_populates="bookings")
     event = relationship("Event", back_populates="bookings")
+
+    @property
+    def event_name(self) -> str | None:
+        return self.event.name if self.event else None
+
+    @property
+    def event_starts_at(self) -> datetime | None:
+        return self.event.starts_at if self.event else None

@@ -1,5 +1,10 @@
-from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from datetime import datetime, timezone
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_serializer
+
+def as_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -35,6 +40,10 @@ class EventOut(EventInput):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+    @field_serializer("starts_at")
+    def serialize_starts_at(self, value: datetime) -> datetime:
+        return as_utc(value)  # type: ignore[return-value]
+
 class TicketInput(BaseModel):
     tickets: int = Field(ge=1)
 
@@ -44,8 +53,14 @@ class SeatsInput(BaseModel):
 class BookingOut(BaseModel):
     id: int
     event_id: int
+    event_name: str | None = None
+    event_starts_at: datetime | None = None
     tickets: int
     total_price: float
     booked_at: datetime
     status: str
     model_config = ConfigDict(from_attributes=True)
+
+    @field_serializer("event_starts_at", "booked_at")
+    def serialize_times(self, value: datetime | None) -> datetime | None:
+        return as_utc(value)
