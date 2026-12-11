@@ -73,3 +73,68 @@ def test_current_user_endpoint_returns_profile(client):
 
 def test_profile_requires_authentication(client):
     assert client.get("/api/auth/me").status_code == 401
+
+def test_admin_can_create_event_and_duplicate_code_rejected(client):
+    token = make_admin(client)
+    first = client.post("/api/events", json=event_payload(), headers=auth(token))
+    assert first.status_code == 201
+    duplicate = client.post("/api/events", json=event_payload(), headers=auth(token))
+    assert duplicate.status_code == 409
+
+def test_user_cannot_create_event(client):
+    token = register(client)
+    assert client.post("/api/events", json=event_payload(), headers=auth(token)).status_code == 403
+
+def test_add_seats_is_admin_only_and_validates_input(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=5), headers=auth(admin)).json()
+
+    assert client.post(f"/api/events/{event['id']}/add-seats", json={"seats":5}, headers=auth(user)).status_code == 403
+    updated = client.post(f"/api/events/{event['id']}/add-seats", json={"seats":5}, headers=auth(admin))
+    assert updated.status_code == 200 and updated.json()["seats_available"] == 10
+    assert client.post(f"/api/events/{event['id']}/add-seats", json={"seats":0}, headers=auth(admin)).status_code == 422
+
+def test_update_event_and_reject_duplicate_code(client):
+    admin = make_admin(client)
+    first = client.post("/api/events", json=event_payload("EVT-001"), headers=auth(admin)).json()
+    second = client.post("/api/events", json=event_payload("EVT-002"), headers=auth(admin)).json()
+
+    rename = client.put(f"/api/events/{second['id']}", json={**event_payload("EVT-002"), "name":"Renamed Summit"}, headers=auth(admin))
+    assert rename.status_code == 200 and rename.json()["name"] == "Renamed Summit"
+
+    duplicate = client.put(f"/api/events/{second['id']}", json=event_payload("EVT-001"), headers=auth(admin))
+    assert duplicate.status_code == 409
+    assert client.get("/api/events", headers=auth(admin)).json()[1]["event_code"] == "EVT-002"
+
+def test_delete_event_requires_admin(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(), headers=auth(admin)).json()
+
+    assert client.delete(f"/api/events/{event['id']}", headers=auth(user)).status_code == 403
+    assert client.delete(f"/api/events/{event['id']}", headers=auth(admin)).status_code == 204
+    assert client.get("/api/events", headers=auth(admin)).json() == []
+
+def test_delete_event_without_bookings_succeeds(client):
+    admin = make_admin(client)
+    client.post("/api/events", json=event_payload(), headers=auth(admin))
+    spare = client.post("/api/events", json=event_payload("EVT-202"), headers=auth(admin)).json()
+
+    assert client.delete(f"/api/events/{spare['id']}", headers=auth(admin)).status_code == 204
+    assert len(client.get("/api/events", headers=auth(admin)).json()) == 1
+
+def test_event_list_excludes_past_events(client):
+    admin = make_admin(client)
+    past = event_payload("PAST-1")
+    past["starts_at"] = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    client.post("/api/events", json=past, headers=auth(admin))
+    client.post("/api/events", json=event_payload("FUTURE-1"), headers=auth(admin))
+
+    events = client.get("/api/events", headers=auth(admin)).json()
+    assert [event["event_code"] for event in events] == ["FUTURE-1"]
+
+# --- Search and filters -----------------------------------------------------
+
+def test_events_require_authentication(client):
+    assert client.get("/api/events").status_code == 401
