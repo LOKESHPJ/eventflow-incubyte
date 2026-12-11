@@ -24,25 +24,29 @@ Base.metadata.create_all(bind=engine)
 
 
 def _seed_if_empty() -> None:
-    """Seed the demo catalogue once on a fresh database (for container hosts)."""
+    """Seed a fresh demo database and always restore the demo logins."""
     if os.getenv("SEED_DEMO", "0") != "1":
         return
     from .database import SessionLocal
     from . import models
 
-    db = SessionLocal()
-    try:
-        if db.query(models.Event).count() > 0:
-            return
-    finally:
-        db.close()
     try:
         import seed_seating
+    except Exception:  # pragma: no cover - deployment convenience only
+        logger.exception("demo seed module unavailable")
+        return
 
-        seed_seating.main()
-        logger.info("demo catalogue seeded on first boot")
+    db = SessionLocal()
+    try:
+        if db.query(models.Event).count() == 0:
+            seed_seating.main()
+            logger.info("demo catalogue seeded on first boot")
+        seed_seating.ensure_demo_accounts(db)
+        logger.info("demo accounts ensured on boot")
     except Exception:  # pragma: no cover - deployment convenience only
         logger.exception("demo seeding failed; start the app and run seed_seating.py")
+    finally:
+        db.close()
 
 
 _seed_if_empty()

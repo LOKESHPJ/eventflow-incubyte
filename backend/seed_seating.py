@@ -19,9 +19,6 @@ from app.database import Base, SessionLocal, engine
 from app.security import hash_password
 from app.services.venues import create_reserved_show
 
-Base.metadata.drop_all(bind=engine)
-Base.metadata.create_all(bind=engine)
-
 EVENTS = [
     {
         "code": "DJ-2026", "name": "Dj vibes", "venue": "Calistro",
@@ -79,7 +76,35 @@ def _show_time(parts: tuple[int, int, int, int, int]) -> datetime:
     return datetime(year, month, day, hour, minute, tzinfo=timezone.utc)
 
 
+DEMO_ACCOUNTS = (
+    ("EventFlow Admin", "admin@eventflow.dev", "EventFlow2026!", "admin"),
+    ("Demo User", "user@eventflow.dev", "UserFlow2026!", "user"),
+)
+
+
+def ensure_demo_accounts(db) -> None:
+    """Create or restore the two demo logins without touching other accounts."""
+    for name, email, password, role in DEMO_ACCOUNTS:
+        user = db.query(models.User).filter(models.User.email == email).first()
+        if user is None:
+            db.add(
+                models.User(
+                    name=name,
+                    email=email,
+                    password_hash=hash_password(password),
+                    role=role,
+                )
+            )
+        else:
+            user.name = name
+            user.role = role
+            user.password_hash = hash_password(password)
+    db.commit()
+
+
 def main():
+    # The app creates the schema at startup; this keeps a standalone run safe too.
+    Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         # Rebuild the demo catalogue. Users are deliberately kept.
@@ -100,10 +125,7 @@ def main():
             db.query(model).delete()
         db.commit()
 
-        if db.query(models.User).count() == 0:
-            db.add(models.User(name="EventFlow Admin", email="admin@eventflow.dev", password_hash=hash_password("EventFlow2026!"), role="admin"))
-            db.add(models.User(name="Demo User", email="user@eventflow.dev", password_hash=hash_password("UserFlow2026!"), role="user"))
-            db.commit()
+        ensure_demo_accounts(db)
 
         for definition in EVENTS:
             show_times = [_show_time(parts) for parts in definition["shows"]]

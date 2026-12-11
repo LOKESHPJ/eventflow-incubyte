@@ -55,7 +55,7 @@ The repository now includes a single production container:
    ```
 
    The seed removes bookings, holds, seats and events, then rebuilds the catalogue.
-   Accounts are kept if they already exist.
+   Other accounts are kept, and the two demo logins are created or restored on every boot.
 7. Open the generated URL, for example:
 
    ```text
