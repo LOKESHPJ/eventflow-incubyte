@@ -423,7 +423,7 @@ export default function App() {
         <footer>
           <span className="footer-brand"><span className="brand-icon mini"><Ticket /></span> eventflow</span>
           <span>Independent ticketing for curious people.</span>
-          <span>© 2026 · Built with care</span>
+          <span>© 2026 · Built with care · Reserved seating live</span>
         </footer>
       </main>
 

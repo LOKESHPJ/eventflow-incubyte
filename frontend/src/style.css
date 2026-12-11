@@ -1572,3 +1572,21 @@ body {
   .quantity-error { margin: 0 14px 10px; }
 }
 .quantity-eyebrow { justify-content: center; margin-top: 12px; color: var(--forest); }
+
+/* Reserved-seating discovery spotlight */
+.seat-spotlight { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 22px 26px; border-radius: 20px; background: radial-gradient(700px 260px at 92% -30%, rgba(216,255,106,.24), transparent 62%), var(--forest); color: var(--paper); box-shadow: 0 20px 44px rgba(13,33,25,.14); }
+.seat-spotlight .eyebrow { color: var(--lime); }
+.seat-spotlight h3 { font-size: clamp(24px, 3vw, 34px); line-height: 1.02; letter-spacing: -.04em; margin: 8px 0 8px; color: #fbf8ee; font-weight: 600; }
+.seat-spotlight p:last-child { font-size: 10.5px; line-height: 1.6; color: #b9c9bd; max-width: 620px; margin: 0; }
+.seat-spotlight-side { display: grid; gap: 10px; justify-items: end; }
+.spotlight-event { display: grid; gap: 2px; text-align: right; }
+.spotlight-event span { font-size: 8px; letter-spacing: .14em; font-weight: 800; color: var(--lime); }
+.spotlight-event b { font-family: var(--serif); font-size: 20px; }
+.spotlight-event small { font-size: 8px; color: #b9c9bd; text-transform: uppercase; letter-spacing: .08em; }
+.seat-spotlight .primary { background: var(--lime); color: var(--ink); }
+.seat-spotlight .primary:hover { background: #c7f04d; }
+@media (max-width: 700px) {
+  .seat-spotlight { grid-template-columns: 1fr; padding: 18px; }
+  .seat-spotlight-side { justify-items: start; text-align: left; }
+  .spotlight-event { text-align: left; }
+}

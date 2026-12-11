@@ -82,6 +82,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
       matchesDateFilter(event.starts_at, dateFilter),
   );
   const featured = featuredEvent(visible);
+  const reservedEvent = events.find((event) => event.reserved_seating);
   const seatsOnSale = visible.reduce((total, event) => total + event.seats_available, 0);
 
   function pickCategory(category: string) {
@@ -151,6 +152,26 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
           <span className="hero-chip chip-three">LIVE</span>
         </div>
       </section>
+
+      {reservedEvent && (
+        <section className="seat-spotlight">
+          <div className="seat-spotlight-copy">
+            <p className="eyebrow">NEW · RESERVED SEATING</p>
+            <h3>Pick your exact seat, not just a ticket count.</h3>
+            <p>Choose your party size first. Smart Match finds a group that stays together, gets the view you want, or fits your budget — and explains why.</p>
+          </div>
+          <div className="seat-spotlight-side">
+            <div className="spotlight-event">
+              <span>{dateParts(reservedEvent.starts_at).month} {dateParts(reservedEvent.starts_at).day}</span>
+              <b>{reservedEvent.name}</b>
+              <small>{reservedEvent.venue}</small>
+            </div>
+            <button className="primary" onClick={() => onBook(reservedEvent)}>
+              Try the seat map <ArrowRight size={14} />
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="category-marquee">
         <div className="category-track">
@@ -353,7 +374,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                     </small>
                   </div>
                   <button className="book-btn" disabled={disabled} onClick={() => onBook(event)}>
-                    {soldOut ? 'Sold out' : started ? 'Started' : 'Book now'} {!disabled && <ArrowRight size={14} />}
+                    {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Book now'} {!disabled && <ArrowRight size={14} />}
                   </button>
                 </div>
               </div>
