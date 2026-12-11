@@ -523,7 +523,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
         <header className="seat-flow-head">
           <div className="seat-flow-title">
             <p className="eyebrow">
-              {step === 'confirmed' ? 'BOOKING CONFIRMED' : step === 'checkout' ? 'CHECKOUT' : step === 'seats' ? 'STEP 3 · SELECT SEATS' : 'RESERVED SEATING'}
+              {step === 'confirmed' ? 'BOOKING CONFIRMED' : step === 'checkout' ? 'CHECKOUT' : step === 'seats' ? (isGeneral ? 'STEP 2 · YOUR TICKETS' : 'STEP 3 · SELECT SEATS') : 'RESERVED SEATING'}
             </p>
             <h2 id="seat-flow-title">{event.name}</h2>
             <span>{event.venue} · {event.category}</span>
@@ -790,6 +790,9 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                 </div>
                 <button className="primary" onClick={openQuantity}>
                   {partySize} ticket{partySize === 1 ? '' : 's'} · Change
+                </button>
+                <button className="ghost-btn general-stage-back" onClick={changeShow}>
+                  <ArrowLeft size={13} /> Back to showtimes
                 </button>
               </div>
             </div>
