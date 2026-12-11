@@ -138,3 +138,29 @@ def test_event_list_excludes_past_events(client):
 
 def test_events_require_authentication(client):
     assert client.get("/api/events").status_code == 401
+
+def test_search_requires_authentication(client):
+    assert client.get("/api/events/search").status_code == 401
+
+def test_search_filters_by_text_venue_category_price_and_date(client):
+    admin = make_admin(client)
+    soon = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+    later = (datetime.now(timezone.utc) + timedelta(days=60)).isoformat()
+    client.post("/api/events", json={**event_payload("CLOUD-1"), "name":"Cloud Summit", "venue":"Chennai Trade Centre",
+                                     "category":"conference", "ticket_price":500.0, "starts_at":soon}, headers=auth(admin))
+    client.post("/api/events", json={**event_payload("ROCK-1"), "name":"Rock Night", "venue":"Mumbai Arena",
+                                     "category":"concert", "ticket_price":1500.0, "starts_at":later}, headers=auth(admin))
+    headers = auth(admin)
+
+    def codes(params):
+        return [event["event_code"] for event in client.get("/api/events/search", params=params, headers=headers).json()]
+
+    assert codes({"q":"cloud"}) == ["CLOUD-1"]
+    assert codes({"venue":"Mumbai"}) == ["ROCK-1"]
+    assert codes({"category":"conference"}) == ["CLOUD-1"]
+    assert codes({"min_price":1000}) == ["ROCK-1"]
+    assert codes({"max_price":1000}) == ["CLOUD-1"]
+    assert codes({"start":(datetime.now(timezone.utc) + timedelta(days=45)).isoformat()}) == ["ROCK-1"]
+    assert codes({"end":(datetime.now(timezone.utc) + timedelta(days=45)).isoformat()}) == ["CLOUD-1"]
+
+# --- Booking rules ----------------------------------------------------------
