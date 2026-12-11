@@ -207,6 +207,10 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
 | --- | --- |
 | ![Glass event cards with neon accents](docs/screenshots/23-future-cards.jpeg) | ![Dark futuristic sign-in](docs/screenshots/24-future-auth.jpeg) |
 
+| Simulated payment | Admin control room |
+| --- | --- |
+| ![Card payment form with test cards](docs/screenshots/25-payment.jpeg) | ![Admin revenue, bookings and payments](docs/screenshots/26-admin-control-room.jpeg) |
+
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, JWT (PyJWT), argon2 password hashing
