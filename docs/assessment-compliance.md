@@ -104,7 +104,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | Explain how they were used | ✅ | README describes planning, test generation, implementation, debugging and UI verification. |
 | Reflection on impact | ✅ | README discusses speed versus the risk of accepting plausible code, using the timezone bug as an example. |
 | AI co-authorship on commits | ✅ | Every AI-assisted commit has a `Co-authored-by:` trailer (ChatGPT on the imported starter; DeepSeek on later commits). |
-| Complete, unedited chat history | ✅ | `prompts/opencode-session-2026-12-10.json` is exported directly from OpenCode's session store without summary. |
+| Complete, unedited chat history | ✅ | `prompts/opencode-session-2026-12-10.json` is exported directly from OpenCode without summary; `prompts/chatgpt-session.md` links the public original ChatGPT conversation. |
 | Interview readiness | ✅ | The README and this document explain the decisions, so the work can be discussed in detail. |
 
 ---
@@ -119,7 +119,7 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 | README: screenshots | ✅ | `docs/screenshots/` (eight application images plus a social banner, embedded in README) |
 | README: mandatory “My AI Usage” | ✅ | `README.md` |
 | Test report | ✅ | `docs/test-report.md` and raw `docs/test-output.txt` |
-| `prompts/` with complete history | ✅ | `prompts/opencode-session-2026-12-10.json`, `prompts/README.md` |
+| `prompts/` with complete history | ✅ | `prompts/opencode-session-2026-12-10.json`, `prompts/chatgpt-session.md`, `prompts/README.md` |
 | Optional live deployment | ⚠️ Not delivered | Local deployment only; no cloud credentials or Docker in this environment. Docker Compose is ready. |
 | Fresh repository | ✅ | First commit is the imported starter; no earlier assessment repository was reused. |
 
@@ -180,5 +180,5 @@ Every event has a unique `id`, unique `event_code`, `name`, `venue`, `category`,
 - [x] AI usage disclosed and session exported
 - [x] Git bundle created and verified
 - [ ] Replace the placeholder Git email (`your-email@example.com`) with your real address
-- [ ] Add the original ChatGPT export to `prompts/` if it is available
+- [x] Add the original ChatGPT share link to `prompts/`
 - [ ] Optional: deploy publicly and add the link

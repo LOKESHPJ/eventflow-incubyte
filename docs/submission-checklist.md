@@ -22,22 +22,14 @@ Download it → **Settings → General → Social preview → Edit** → upload.
 Tag `v1.6.0` is pushed and the **EventFlow v1.6.0** release is published from
 [docs/release-v1.6.0.md](release-v1.6.0.md).
 
-## 4. ChatGPT history (only if it exists)
+## 4. ChatGPT history — done
 
-The assessment requires every AI session. `prompts/` currently contains the complete OpenCode
-session export and a note about the starter. If the original ChatGPT conversation is still available:
+The original ChatGPT conversation is linked publicly in
+[`prompts/chatgpt-session.md`](../prompts/chatgpt-session.md):
+<https://chatgpt.com/share/6b1b8ec7-265c-83e8-8387-10773f9d4429>.
 
-1. Export it exactly as ChatGPT provides it (`.md`, `.json`, `.jsonl`, `.txt` or a public share link).
-2. Place it in `prompts/`.
-3. Commit and push:
-   ```bash
-   cd C:\Users\acer\eventflow-incubyte
-   git add prompts
-   git commit -m "docs: add the original ChatGPT export"
-   git push
-   ```
-
-If it is no longer available, keep the note in `prompts/README.md` honest rather than fabricating it.
+Verify it opens in a private browser window. If the link is later disabled, export the conversation
+and replace the link file with the original export.
 
 ## 5. Submit (5 minutes)
 
@@ -62,5 +54,5 @@ Docker Compose for PostgreSQL; a managed host needs `DATABASE_URL`, `JWT_SECRET`
 - [x] About description/topics set
 - [ ] Social preview uploaded
 - [x] Release body published
-- [ ] ChatGPT export added (if available)
+- [x] ChatGPT share link added
 - [ ] Form submitted

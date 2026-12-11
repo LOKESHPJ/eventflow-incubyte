@@ -333,7 +333,9 @@ Full evidence and a per-principle verification map: [docs/principles.md](docs/pr
 
 **Tools used**
 - **ChatGPT** — used by the original project scaffold for architecture planning, the initial
-  implementation, tests and documentation (as disclosed in the starter README).
+  implementation, tests and documentation (as disclosed in the starter README). The original
+  conversation is available as a public share link in
+  [`prompts/chatgpt-session.md`](prompts/chatgpt-session.md).
 - **OpenCode with DeepSeek V4.1 Flash** — used in this session to finish the assessment: expanding
   the backend test suite, fixing the timezone bug, building the admin workspace, search filters,
   booking dialog and bookings page, adding frontend unit tests and CI, and writing the docs.
@@ -356,7 +358,7 @@ displayed at the wrong hour. Writing the assertion first, seeing it fail, and th
 serializer made the change trustworthy. I am responsible for understanding and maintaining every
 file in this repository.
 
-The complete, unedited OpenCode session export is in
+The complete, unedited OpenCode session export and the public ChatGPT share link are in
 [`prompts/`](prompts/), along with the original AI-usage note. The full story — what AI accelerated,
 what I rejected, and how each change was verified — is in
 [`docs/ai-collaboration.md`](docs/ai-collaboration.md).
