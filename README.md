@@ -6,7 +6,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-90%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 ![TDD](https://img.shields.io/badge/TDD-red%20%E2%86%92%20green-176b52)
 
@@ -118,6 +118,10 @@ instead of forcing every event into one grid.
 | **Position pricing** | Stadium lower bowl high → middle medium → upper low; theatre front rows high → middle medium → back low |
 | **Price display** | Event cards and event details hide ticket prices; exact seat prices appear on the seat map and summary |
 | **Future signal** | Midnight glass shell, live-signal hero, Flow Intelligence vibe matcher and neon event cards |
+| **Mood check-in** | Electric / Curious / Laugh / Dramatic / Competitive / Hands-on moods filter the lineup and adapt the live signal |
+| **Realistic demo payment** | Card form with formatting and validation, success and decline test cards, payment reference and receipt |
+| **Admin control room** | Revenue, bookings, seats sold, active holds, recent bookings and payment activity |
+| **Dark / light theme** | Persistent theme switch across discovery and auth |
 | **Circular stadium** | Mumbai Derby uses concentric rings around a central field |
 | **Half-circle comedy** | Laugh Riot uses arc rows facing a curved stage |
 | **Server holds** | 10-minute holds, atomic seat updates, idempotent confirmation and one ticket code per seat |
@@ -127,9 +131,9 @@ instead of forcing every event into one grid.
 
 | Check | Result |
 | --- | --- |
-| Backend tests | **53 passed** |
+| Backend tests | **54 passed** |
 | Backend coverage | **92%** |
-| Frontend tests | **30 passed** |
+| Frontend tests | **36 passed** |
 | Production build | **green** |
 | Layout smoke test | **8/8 events pass** |
 
@@ -249,6 +253,23 @@ Full test detail: [test report](docs/test-report.md). Product analysis:
   confirmation.
 - One unique ticket code per seat, with owner-only booking details and ticket lookup.
 - Admins can publish a reserved or standing show with the chosen layout from the Manage tab.
+
+### Personalisation
+- Flow Intelligence moods: Electric, Curious, Laugh, Dramatic, Competitive and Hands-on.
+- Moods filter the lineup and adapt the live signal without fake urgency.
+- Dark and light themes persist across reloads and work on the sign-in screen too.
+
+### Payments
+- Realistic card form with formatting, Luhn and expiry validation.
+- Test success card `4242 4242 4242 4242`; decline card `4000 0000 0000 0002`.
+- Payments are simulated: no real card is charged and no card details are stored.
+- Confirmed bookings store a payment reference and show the card ending on the receipt.
+
+### Admin control room
+- Revenue, confirmed bookings, seats sold and active holds.
+- Recent bookings with user, event, tickets, total and status.
+- Recent payments with reference, event, amount and status.
+- Existing event create/edit/delete, add-seats and reserved-show publishing remain.
 
 ### Bookings
 - Book a whole number of tickets (`>= 1`) without exceeding available seats.
@@ -519,5 +540,6 @@ what I rejected, and how each change was verified â€” is in
 - The repository is self-contained; no secrets or local databases are committed.
 - Run `git bundle create <your-name>.bundle --all` from the project root if submitting a bundle.
 - Deployment notes for the local preview are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 
 

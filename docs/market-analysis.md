@@ -83,6 +83,19 @@ Price is a property of the seat, not just the section:
 
 This keeps discovery focused on the event, while the booking step stays fully transparent.
 
+### Mood-first personalisation
+
+Most ticketing sites ask “what do you want to see?”. EventFlow also asks “how do you feel?”.
+Electric, Curious, Laugh, Dramatic, Competitive and Hands-on moods filter the lineup and adapt the
+live signal. The recommendation is real availability, not invented social proof.
+
+### Payment realism without pretending
+
+The demo checkout uses a realistic card form, Luhn/expiry/CVV validation and success/decline test
+cards. It is explicitly simulated: no card data is stored and no money moves. Confirmed bookings
+still receive a payment reference, which gives the admin control room real payment activity to
+display and leaves a clean seam for a real provider later.
+
 ## 3. The unique EventFlow model: party-first, preference-led seating
 
 Most platforms optimise for **â€œwhich seat is popular?â€** or **â€œwhich listing is the best deal?â€**.
