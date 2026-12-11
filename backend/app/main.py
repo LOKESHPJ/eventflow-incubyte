@@ -11,6 +11,7 @@ from .routers import operations
 from .routers import auth
 from .routers import events
 from .routers import bookings
+from .routers import seating
 from .version import __version__
 
 Base.metadata.create_all(bind=engine)
@@ -20,6 +21,7 @@ TAGS = [
     {"name": "Authentication", "description": "Registration, login and the current profile."},
     {"name": "Events", "description": "Event discovery, search and admin event management."},
     {"name": "Bookings", "description": "Ticket reservation and cancellation."},
+    {"name": "Seating", "description": "Venue shows, interactive seat maps, holds and tickets."},
 ]
 
 app = FastAPI(
@@ -56,3 +58,4 @@ app.include_router(operations.router)
 app.include_router(auth.router)
 app.include_router(events.router)
 app.include_router(bookings.router)
+app.include_router(seating.router)

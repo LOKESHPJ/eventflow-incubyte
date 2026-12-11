@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..dependencies import current_user
+from ..services import seating
 from ..timeutils import as_utc
 
 router = APIRouter(prefix="/api", tags=["Bookings"])
@@ -18,6 +19,8 @@ def book(event_id: int, payload: schemas.TicketInput, db: Session = Depends(get_
     # Conditional UPDATE prevents overselling when concurrent requests compete for the last seats.
     event = db.get(models.Event, event_id)
     if not event: raise HTTPException(status_code=404, detail="Event not found")
+    if db.scalar(select(models.Show.id).where(models.Show.event_id == event_id, models.Show.booking_mode == "reserved").limit(1)):
+        raise HTTPException(status_code=409, detail="This event uses reserved seating. Choose seats from the venue map.")
     if as_utc(event.starts_at) <= now: raise HTTPException(status_code=400, detail="Past events cannot be booked")
     result = db.execute(update(models.Event).where(models.Event.id == event_id, models.Event.seats_available >= payload.tickets)
                         .values(seats_available=models.Event.seats_available - payload.tickets))
@@ -45,6 +48,7 @@ def cancel_booking(booking_id: int, db: Session = Depends(get_db), user: models.
     if as_utc(event.starts_at) <= datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Bookings cannot be cancelled after the event starts")
     booking.status = "cancelled"
+    seating.release_booking_seats(db, booking)
     event.seats_available += booking.tickets
     db.commit(); db.refresh(booking)
     return booking
