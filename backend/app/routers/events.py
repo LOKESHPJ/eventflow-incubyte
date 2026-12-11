@@ -12,6 +12,13 @@ from ..dependencies import admin_user, current_user
 router = APIRouter(prefix="/api/events", tags=["Events"])
 
 
+def get_event_or_404(db: Session, event_id: int) -> models.Event:
+    event = db.get(models.Event, event_id)
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return event
+
+
 @router.get("", response_model=list[schemas.EventOut])
 def list_events(db: Session = Depends(get_db), user: models.User = Depends(current_user)):
     now = datetime.now(timezone.utc)
@@ -33,8 +40,7 @@ def create_event(payload: schemas.EventInput, db: Session = Depends(get_db), adm
 
 @router.put("/{event_id}", response_model=schemas.EventOut)
 def update_event(event_id: int, payload: schemas.EventInput, db: Session = Depends(get_db), admin: models.User = Depends(admin_user)):
-    event = db.get(models.Event, event_id)
-    if not event: raise HTTPException(status_code=404, detail="Event not found")
+    event = get_event_or_404(db, event_id)
     for key, value in payload.model_dump().items(): setattr(event, key, value)
     try:
         db.commit()
@@ -47,8 +53,7 @@ def update_event(event_id: int, payload: schemas.EventInput, db: Session = Depen
 
 @router.delete("/{event_id}", status_code=204)
 def delete_event(event_id: int, db: Session = Depends(get_db), admin: models.User = Depends(admin_user)):
-    event = db.get(models.Event, event_id)
-    if not event: raise HTTPException(status_code=404, detail="Event not found")
+    event = get_event_or_404(db, event_id)
     if db.scalar(select(models.Booking.id).where(models.Booking.event_id == event_id).limit(1)):
         raise HTTPException(status_code=409, detail="Cannot delete an event with booking history")
     db.delete(event); db.commit()
@@ -57,8 +62,7 @@ def delete_event(event_id: int, db: Session = Depends(get_db), admin: models.Use
 
 @router.post("/{event_id}/add-seats", response_model=schemas.EventOut)
 def add_seats(event_id: int, payload: schemas.SeatsInput, db: Session = Depends(get_db), admin: models.User = Depends(admin_user)):
-    event = db.get(models.Event, event_id)
-    if not event: raise HTTPException(status_code=404, detail="Event not found")
+    event = get_event_or_404(db, event_id)
     event.seats_available += payload.seats
     db.commit(); db.refresh(event)
     return event
