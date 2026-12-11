@@ -202,6 +202,8 @@ export type BookingDetail = Booking & {
   reference: string;
   venue_name?: string | null;
   show_starts_at?: string | null;
+  payment_reference?: string | null;
+  payment_status?: string | null;
   items: BookingItem[];
 };
 
@@ -214,4 +216,36 @@ export type TicketInfo = {
   seat_label?: string | null;
   booking_id: number;
   user_name: string;
+};
+
+export type AdminOverview = {
+  stats: {
+    events: number;
+    shows: number;
+    bookings: number;
+    confirmed_bookings: number;
+    seats_sold: number;
+    revenue_cents: number;
+    active_holds: number;
+  };
+  recent_bookings: {
+    id: number;
+    event_name: string | null;
+    user_name: string;
+    user_email: string;
+    tickets: number;
+    total_price: number;
+    status: string;
+    booked_at: string;
+  }[];
+  payments: {
+    reference: string;
+    amount_cents: number;
+    status: string;
+    provider: string;
+    created_at: string;
+    event_name: string;
+    user_email: string;
+    booking_id: number;
+  }[];
 };

@@ -41,6 +41,7 @@ import {
 } from '../lib/showtimes';
 import { buildIcs, downloadIcs, plusHours } from '../lib/calendar';
 import SeatMapView from './SeatMapView';
+import PaymentModal from './PaymentModal';
 
 type Step = 'show' | 'seats' | 'checkout' | 'confirmed';
 type SeatPreference = 'together' | 'view' | 'aisle' | 'budget' | 'accessible';
@@ -83,6 +84,8 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
   const [now, setNow] = useState(() => Date.now());
   const [expired, setExpired] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paidWith, setPaidWith] = useState('');
   const [recommending, setRecommending] = useState(false);
   const [tierFilter, setTierFilter] = useState('all');
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
@@ -298,6 +301,8 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
     setPendingSize(2);
     setAutoPick(false);
     setPreference('together');
+    setPaidWith('');
+    setPaymentOpen(false);
 
     if (show.booking_mode === 'general') {
       setShowId(null);
@@ -847,7 +852,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                   <Ticket size={15} />
                   <span>Standing room · arrive early</span>
                 </div>
-                <button className="primary wide" onClick={pay} disabled={paying}>
+                <button className="primary wide" onClick={() => setPaymentOpen(true)} disabled={paying}>
                   {paying ? 'Confirming…' : <>Pay {money((priceFrom * partySize) / 100)} <ArrowRight size={15} /></>}
                 </button>
                 <button className="ghost-btn wide" onClick={backToSeats} disabled={paying}>Change quantity</button>
@@ -911,7 +916,7 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                   <Clock3 size={15} />
                   <span>{expired ? 'Reservation expired' : `Seats held for ${formatCountdown(secondsLeft)}`}</span>
                 </div>
-                <button className="primary wide" onClick={pay} disabled={paying || expired}>
+                <button className="primary wide" onClick={() => setPaymentOpen(true)} disabled={paying || expired}>
                   {paying ? 'Confirming…' : <>Pay {money(hold.total_cents / 100)} <ArrowRight size={15} /></>}
                 </button>
                 <button className="ghost-btn wide" onClick={backToSeats} disabled={paying}>Choose different seats</button>
@@ -972,6 +977,9 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
                 <button className="ghost-btn" onClick={close}>Done</button>
                 <button className="primary" onClick={onViewBookings}>View my bookings <ArrowRight size={15} /></button>
               </div>
+              {paidWith && (
+                <p className="confirm-note"><ShieldCheck size={15} /> Paid with card ending {paidWith}.</p>
+              )}
             </div>
           )}
         </div>
@@ -1083,6 +1091,19 @@ export default function SeatBookingModal({ event, saved, onToggleSave, onClose, 
               </button>
             </section>
           </div>
+        )}
+
+        {paymentOpen && seatMap && (
+          <PaymentModal
+            amountCents={isGeneral ? priceFrom * partySize : (hold?.total_cents ?? 0)}
+            busy={paying}
+            onClose={() => setPaymentOpen(false)}
+            onPaid={(last4) => {
+              setPaidWith(last4);
+              setPaymentOpen(false);
+              void pay();
+            }}
+          />
         )}
       </section>
     </div>

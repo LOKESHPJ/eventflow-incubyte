@@ -306,6 +306,12 @@ def _booking_detail(db: Session, booking: models.Booking) -> dict:
                 venue_name = show.venue.name if show.venue else None
                 show_starts_at = show.starts_at
 
+    payment = db.scalar(
+        select(models.Payment)
+        .where(models.Payment.booking_id == booking.id)
+        .order_by(models.Payment.id.desc())
+    )
+
     return {
         "id": booking.id,
         "event_id": booking.event_id,
@@ -318,6 +324,8 @@ def _booking_detail(db: Session, booking: models.Booking) -> dict:
         "reference": f"EF-{booking.id:04d}",
         "venue_name": venue_name,
         "show_starts_at": show_starts_at,
+        "payment_reference": payment.reference if payment else None,
+        "payment_status": payment.status if payment else None,
         "items": [
             {
                 "seat_label": item.seat_label,

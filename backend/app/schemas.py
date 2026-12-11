@@ -180,6 +180,8 @@ class BookingDetailOut(BookingOut):
     reference: str
     venue_name: str | None = None
     show_starts_at: datetime | None = None
+    payment_reference: str | None = None
+    payment_status: str | None = None
     items: list[BookingItemOut] = Field(default_factory=list)
 
     @field_serializer("show_starts_at")

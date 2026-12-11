@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from secrets import token_hex
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
@@ -29,7 +30,15 @@ def book(event_id: int, payload: schemas.TicketInput, db: Session = Depends(get_
         raise HTTPException(status_code=409, detail="Not enough seats available")
     booking = models.Booking(user_id=user.id, event_id=event_id, tickets=payload.tickets,
                              total_price=event.ticket_price * payload.tickets, status="confirmed")
-    db.add(booking); db.commit(); db.refresh(booking)
+    db.add(booking); db.flush()
+    db.add(models.Payment(
+        booking_id=booking.id,
+        provider="simulated",
+        status="succeeded",
+        amount_cents=int(round(booking.total_price * 100)),
+        reference=f"SIM-{token_hex(6).upper()}",
+    ))
+    db.commit(); db.refresh(booking)
     return booking
 
 
