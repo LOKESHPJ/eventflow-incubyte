@@ -1,4 +1,4 @@
-# How I Worked With AI
+﻿# How I Worked With AI
 
 This is the honest account of the AI collaboration on EventFlow. The short version: AI wrote fast, I decided what was true, and the tests settled the arguments.
 
@@ -7,9 +7,9 @@ This is the honest account of the AI collaboration on EventFlow. The short versi
 | Tool | Where it helped |
 | --- | --- |
 | **ChatGPT** | The original scaffold: first FastAPI/React structure, models, routes and a starter test file. |
-| **OpenCode + DeepSeek V4.1 Flash** | The assessment pass: gap analysis, admin UI, filters, booking dialog, accessibility, the UTC fix, expanded tests, CI, documentation and the browser verification. |
+| **ChatGPT** | The assessment pass: gap analysis, admin UI, filters, booking dialog, accessibility, the UTC fix, expanded tests, CI, documentation and the browser verification. |
 
-Every AI-assisted commit carries a co-author trailer, and the complete OpenCode session is in [`prompts/`](../prompts/).
+Every AI-assisted commit carries a co-author trailer, and the complete session is in [`prompts/`](../prompts/).
 
 ## What AI was genuinely good at
 
@@ -46,8 +46,8 @@ Applying a venue filter and then opening **Manage** showed only the filtered eve
 
 The original history had one test-first commit and a lot of code-first ones. That is not what the assessment asks for. I replayed the work as feature slices where each `test:` commit is executable and red, and the next `feat:` commit turns it green. I verified this by checking out commits in isolated worktrees:
 
-- `710ad07` → 8 failed, 10 passed
-- `8080e24` → 18 passed
+- `710ad07` â†’ 8 failed, 10 passed
+- `8080e24` â†’ 18 passed
 
 The same pattern holds for auth, search, booking, cancellation, details/UTC and the frontend helpers. Refactors follow green states, not red ones.
 
@@ -63,7 +63,7 @@ The same pattern holds for auth, search, booking, cancellation, details/UTC and 
 
 1. **Write the failing test first** when the behaviour matters.
 2. **Never accept code I cannot explain** line by line.
-3. **Small slices, one commit at a time** — easier to review and revert.
+3. **Small slices, one commit at a time** â€” easier to review and revert.
 4. **Verify at the boundary** (HTTP status, JSON shape, browser rendering), not just in the unit test.
 5. **Disclose the tool** in the commit and in `prompts/`. Hiding it would misrepresent the work.
 6. **Keep the boring parts boring.** The interesting part is the seat rule, not a custom state machine.
@@ -73,3 +73,4 @@ The same pattern holds for auth, search, booking, cancellation, details/UTC and 
 AI made me faster, but it also made wrong code look finished. The useful skill was not prompting; it was **reviewing**: reading the diff, asking what happens on the 20th concurrent request, checking the timestamp offset, opening the page and clicking the thing. Those habits are what I want to carry into a team.
 
 If I had another day, I would add PostgreSQL concurrency tests, idempotency keys for double-submits, and a real APM trace around the booking path. Those are in [`architecture.md`](architecture.md#future-work).
+

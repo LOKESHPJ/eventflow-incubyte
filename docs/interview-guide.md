@@ -1,10 +1,10 @@
-# Interview Guide
+﻿# Interview Guide
 
 A short map from likely interview questions to concrete evidence in this repository.
 
 ## "Walk me through the architecture."
 
-React SPA → FastAPI routers → SQLAlchemy models → SQLite locally / PostgreSQL in Compose. Authentication is a signed JWT; dependencies resolve the current user and admin role. Events and bookings are separate routers. The booking rule is a conditional `UPDATE` that only decrements seats when enough remain. Details and diagrams: [`architecture.md`](architecture.md).
+React SPA â†’ FastAPI routers â†’ SQLAlchemy models â†’ SQLite locally / PostgreSQL in Compose. Authentication is a signed JWT; dependencies resolve the current user and admin role. Events and bookings are separate routers. The booking rule is a conditional `UPDATE` that only decrements seats when enough remain. Details and diagrams: [`architecture.md`](architecture.md).
 
 ## "Why did you use a conditional UPDATE instead of locking?"
 
@@ -27,14 +27,14 @@ An event created at 7:00 pm rendered at 1:30 pm. SQLite dropped the timezone, th
 
 ## "How is the code organized?"
 
-- `routers/` — HTTP and feature boundaries
-- `models.py` — persistence and relationships
-- `schemas.py` — request/response contracts and UTC serialization
-- `security.py` — hashing and JWTs
-- `dependencies.py` — current user / admin guards
-- `timeutils.py` — one UTC normalizer
-- `components/` — one responsibility per UI piece
-- `lib/format.ts` — currency, dates and cancellation rules
+- `routers/` â€” HTTP and feature boundaries
+- `models.py` â€” persistence and relationships
+- `schemas.py` â€” request/response contracts and UTC serialization
+- `security.py` â€” hashing and JWTs
+- `dependencies.py` â€” current user / admin guards
+- `timeutils.py` â€” one UTC normalizer
+- `components/` â€” one responsibility per UI piece
+- `lib/format.ts` â€” currency, dates and cancellation rules
 
 This keeps auth policy out of handlers and lets each feature evolve without touching the others.
 
@@ -46,7 +46,7 @@ Not tested automatically: real PostgreSQL concurrency, cross-browser visual regr
 
 ## "How did you use AI, and what did you not let it do?"
 
-I used ChatGPT for the starter and OpenCode/DeepSeek for the assessment pass. AI accelerated boilerplate, test expansion, UI and docs. I rejected code that did not meet the brief, caught a timezone bug and an admin filter leak, and rebuilt the history so every red test commit is executable. The full account, including what I rejected, is in [`ai-collaboration.md`](ai-collaboration.md). AI co-authorship is recorded in the commits and the session export is in `prompts/`.
+I used ChatGPT for the starter and the assessment pass. AI accelerated boilerplate, test expansion, UI and docs. I rejected code that did not meet the brief, caught a timezone bug and an admin filter leak, and rebuilt the history so every red test commit is executable. The full account, including what I rejected, is in [`ai-collaboration.md`](ai-collaboration.md). AI co-authorship is recorded in the commits and the session export is in `prompts/`.
 
 ## "What would you improve next?"
 
@@ -55,3 +55,4 @@ PostgreSQL concurrency tests, idempotency keys for double-submits, Alembic migra
 ## "Why should we hire you over another candidate?"
 
 Not because the app has more screens. Because the work is **inspectable**: a red-green history that can be checked out, a bug found through the UI and fixed test-first, a requirement matrix tied to tests, and an honest account of what is still missing. I can explain every decision and tell you where it would break.
+

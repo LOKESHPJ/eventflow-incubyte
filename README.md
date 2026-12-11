@@ -522,13 +522,10 @@ Full evidence and a per-principle verification map: [docs/principles.md](docs/pr
 ## My AI Usage
 
 **Tools used**
-- **ChatGPT** â€” used by the original project scaffold for architecture planning, the initial
-  implementation, tests and documentation (as disclosed in the starter README). The original
-  conversation is available as a public share link in
-  [`prompts/chatgpt-session.md`](prompts/chatgpt-session.md).
-- **OpenCode with DeepSeek V4.1 Flash** â€” used in this session to finish the assessment: expanding
-  the backend test suite, fixing the timezone bug, building the admin workspace, search filters,
-  booking dialog and bookings page, adding frontend unit tests and CI, and writing the docs.
+- **ChatGPT** — used for architecture planning, implementation, tests, debugging and documentation
+  across the starter and final assessment pass. The original conversation is linked in
+  [`prompts/chatgpt-session.md`](prompts/chatgpt-session.md), and the complete session export is in
+  `prompts/`.
 
 **How I used the tools**
 - I asked the agent to read the assessment PDF and compare it with the existing application, then
@@ -548,7 +545,7 @@ displayed at the wrong hour. Writing the assertion first, seeing it fail, and th
 serializer made the change trustworthy. I am responsible for understanding and maintaining every
 file in this repository.
 
-The complete, unedited OpenCode session export and the public ChatGPT share link are in
+The complete, unedited session export and the public ChatGPT share link are in
 [`prompts/`](prompts/), along with the original AI-usage note. The full story â€” what AI accelerated,
 what I rejected, and how each change was verified â€” is in
 [`docs/ai-collaboration.md`](docs/ai-collaboration.md).
@@ -558,6 +555,7 @@ what I rejected, and how each change was verified â€” is in
 - The repository is self-contained; no secrets or local databases are committed.
 - Run `git bundle create <your-name>.bundle --all` from the project root if submitting a bundle.
 - Deployment notes for the local preview are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 
 
 
