@@ -3,7 +3,7 @@
 import pytest
 
 from app.database import SessionLocal
-from app.models import Event, Seat, Show, ShowSeat, User, Venue, VenueSection
+from app.models import Event, Payment, Seat, Show, ShowSeat, User, Venue, VenueSection
 
 
 def register(client, email="person@example.com", name="Person"):
@@ -425,6 +425,7 @@ def test_standing_room_has_no_seat_map_and_books_general_admission(client):
     assert booked.status_code == 201, booked.text
     with SessionLocal() as db:
         assert db.get(Event, event["id"]).seats_available == 298
+        assert db.query(Payment).filter_by(booking_id=booked.json()["id"]).count() == 1
 
     listed = client.get("/api/events", headers=auth(user)).json()
     item = next(entry for entry in listed if entry["id"] == event["id"])
@@ -433,3 +434,21 @@ def test_standing_room_has_no_seat_map_and_books_general_admission(client):
 
 
 
+
+def test_admin_overview_is_admin_only_and_includes_payments(client):
+    admin = make_admin(client, "overview-admin@example.com")
+    user = register(client, "overview-buyer@example.com")
+    event = client.post("/api/events", json=event_payload("OVERVIEW-1", 5), headers=auth(admin)).json()
+    booked = client.post(f"/api/events/{event['id']}/book", json={"tickets": 2}, headers=auth(user))
+    assert booked.status_code == 201
+
+    assert client.get("/api/admin/overview", headers=auth(user)).status_code == 403
+    response = client.get("/api/admin/overview", headers=auth(admin))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["stats"]["events"] >= 1
+    assert body["stats"]["bookings"] >= 1
+    assert body["stats"]["revenue_cents"] >= 300000
+    assert body["recent_bookings"][0]["event_name"] == "Aurora Nights"
+    assert body["payments"][0]["reference"].startswith("SIM-")
+    assert body["payments"][0]["status"] == "succeeded"

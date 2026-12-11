@@ -17,6 +17,7 @@ from .routers import auth
 from .routers import events
 from .routers import bookings
 from .routers import seating
+from .routers import admin
 from .version import __version__
 
 Base.metadata.create_all(bind=engine)
@@ -27,6 +28,7 @@ TAGS = [
     {"name": "Events", "description": "Event discovery, search and admin event management."},
     {"name": "Bookings", "description": "Ticket reservation and cancellation."},
     {"name": "Seating", "description": "Venue shows, interactive seat maps, holds and tickets."},
+    {"name": "Admin", "description": "Control-room metrics, bookings and payments."},
 ]
 
 app = FastAPI(
@@ -64,6 +66,7 @@ app.include_router(auth.router)
 app.include_router(events.router)
 app.include_router(bookings.router)
 app.include_router(seating.router)
+app.include_router(admin.router)
 
 # Production image: FastAPI serves the built React app from the same origin.
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"

@@ -1,11 +1,13 @@
 ﻿import { Armchair, CalendarDays, MapPin, Pencil, Plus, Trash2, Ticket } from 'lucide-react';
-import type { EventItem } from '../api';
+import type { AdminOverview, EventItem } from '../api';
 import { dateParts, formatDateTime, money } from '../lib/format';
 import { eventImage } from '../lib/eventMedia';
 
 type Props = {
   events: EventItem[];
   loading: boolean;
+  overview: AdminOverview | null;
+  overviewLoading: boolean;
   onCreate: () => void;
   onEdit: (event: EventItem) => void;
   onAddSeats: (event: EventItem) => void;
@@ -13,7 +15,7 @@ type Props = {
   onDelete: (event: EventItem) => void;
 };
 
-export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSeats, onReserve, onDelete }: Props) {
+export default function AdminEvents({ events, loading, overview, overviewLoading, onCreate, onEdit, onAddSeats, onReserve, onDelete }: Props) {
   const seats = events.reduce((total, event) => total + event.seats_available, 0);
   const average = events.length ? events.reduce((total, event) => total + event.ticket_price, 0) / events.length : 0;
   const categoryStats = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
@@ -33,6 +35,58 @@ export default function AdminEvents({ events, loading, onCreate, onEdit, onAddSe
           <Plus size={16} /> New event
         </button>
       </div>
+
+      {overviewLoading && <p className="muted">Loading control room…</p>}
+
+      {overview && (
+        <section className="control-room">
+          <div className="control-stats">
+            <article><span>Revenue</span><b>{money(overview.stats.revenue_cents / 100)}</b><small>paid</small></article>
+            <article><span>Bookings</span><b>{overview.stats.confirmed_bookings}</b><small>{overview.stats.bookings} total</small></article>
+            <article><span>Seats sold</span><b>{overview.stats.seats_sold}</b><small>across shows</small></article>
+            <article><span>Active holds</span><b>{overview.stats.active_holds}</b><small>right now</small></article>
+          </div>
+          <div className="control-grid">
+            <div className="control-panel">
+              <div className="control-head"><span>Recent bookings</span><small>{overview.recent_bookings.length} latest</small></div>
+              <div className="control-table-wrap">
+                <table className="control-table">
+                  <thead><tr><th>User</th><th>Event</th><th>Tickets</th><th>Total</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {overview.recent_bookings.map((booking) => (
+                      <tr key={booking.id}>
+                        <td>{booking.user_name}<small>{booking.user_email}</small></td>
+                        <td>{booking.event_name ?? 'Event'}<small>{formatDateTime(booking.booked_at)}</small></td>
+                        <td>{booking.tickets}</td>
+                        <td>{money(booking.total_price)}</td>
+                        <td><span className={`status-pill ${booking.status}`}>{booking.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="control-panel">
+              <div className="control-head"><span>Payments</span><small>{overview.payments.length} latest</small></div>
+              <div className="control-table-wrap">
+                <table className="control-table">
+                  <thead><tr><th>Reference</th><th>Event</th><th>Amount</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {overview.payments.map((payment) => (
+                      <tr key={payment.reference}>
+                        <td><code>{payment.reference}</code><small>{payment.user_email}</small></td>
+                        <td>{payment.event_name}<small>{payment.provider}</small></td>
+                        <td>{money(payment.amount_cents / 100)}</td>
+                        <td><span className={`status-pill ${payment.status}`}>{payment.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="admin-stats">
         <article className="stat-card">
