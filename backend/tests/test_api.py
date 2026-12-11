@@ -227,3 +227,42 @@ def test_delete_event_with_booking_history_is_rejected(client):
 
 def test_bookings_require_authentication(client):
     assert client.get("/api/bookings/me").status_code == 401
+
+def test_cancel_restores_seats_and_cannot_cancel_twice(client):
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=3), headers=auth(admin)).json()
+    booking = client.post(f"/api/events/{event['id']}/book", json={"tickets":2}, headers=auth(user)).json()
+    cancelled = client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(user))
+    assert cancelled.status_code == 200 and cancelled.json()["status"] == "cancelled"
+    again = client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(user))
+    assert again.status_code == 409
+    assert client.get("/api/events", headers=auth(user)).json()[0]["seats_available"] == 3
+
+def test_other_user_cannot_cancel_booking(client):
+    admin = make_admin(client)
+    owner = register(client, "owner@example.com")
+    stranger = register(client, "stranger@example.com")
+    event = client.post("/api/events", json=event_payload(), headers=auth(admin)).json()
+    booking = client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(owner)).json()
+    response = client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(stranger))
+    assert response.status_code == 403
+
+# --- Authentication and authorization ---------------------------------------
+
+def test_cannot_cancel_after_event_has_started(client):
+    from app.database import SessionLocal
+    from app.models import Event
+
+    admin = make_admin(client)
+    user = register(client, "buyer@example.com")
+    event = client.post("/api/events", json=event_payload(seats=3), headers=auth(admin)).json()
+    booking = client.post(f"/api/events/{event['id']}/book", json={"tickets":1}, headers=auth(user)).json()
+
+    with SessionLocal() as db:
+        stored = db.get(Event, event["id"])
+        stored.starts_at = datetime.now(timezone.utc) - timedelta(hours=1)
+        db.commit()
+
+    response = client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(user))
+    assert response.status_code == 400
