@@ -41,3 +41,35 @@ def test_operational_headers_and_request_id(client):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["Referrer-Policy"] == "no-referrer"
+
+def test_register_and_login(client):
+    register(client)
+    response = client.post("/api/auth/login", json={"email":"person@example.com","password":"password123"})
+    assert response.status_code == 200
+    assert response.json()["access_token"]
+
+def test_duplicate_email_rejected(client):
+    register(client)
+    response = client.post("/api/auth/register", json={"name":"Again","email":"person@example.com","password":"password123"})
+    assert response.status_code == 409
+
+def test_login_with_wrong_password_is_rejected(client):
+    register(client)
+    response = client.post("/api/auth/login", json={"email":"person@example.com","password":"wrong-password"})
+    assert response.status_code == 401
+
+def test_short_password_is_rejected(client):
+    response = client.post("/api/auth/register", json={"name":"Short","email":"short@example.com","password":"short"})
+    assert response.status_code == 422
+
+# --- Event management -------------------------------------------------------
+
+def test_current_user_endpoint_returns_profile(client):
+    token = register(client)
+    response = client.get("/api/auth/me", headers=auth(token))
+    assert response.status_code == 200
+    assert response.json()["email"] == "person@example.com"
+    assert response.json()["role"] == "user"
+
+def test_profile_requires_authentication(client):
+    assert client.get("/api/auth/me").status_code == 401
