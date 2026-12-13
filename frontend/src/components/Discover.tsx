@@ -408,6 +408,7 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                   <span className="category">{event.category}</span>
                   <span className="art-number">{String(index + 1).padStart(2, '0')}</span>
                 </div>
+                {spotlight && <span className="spotlight-tag art-spotlight">Editor's pick</span>}
                 <span className="art-word">{event.name.split(' ')[0]}</span>
                 <div className="art-date"><b>{date.day}</b><span>{date.month}</span></div>
                 {soldOut && <span className="sold-stamp">Sold out</span>}
@@ -418,7 +419,6 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                   {formatDateTime(event.starts_at)}
                   <span className="countdown">{countdownLabel(event.starts_at)}</span>
                 </div>
-                {spotlight && <span className="spotlight-tag">Editor's pick</span>}
                 <div className="title-row">
                   <h3>{event.name}</h3>
                   <button
@@ -433,18 +433,20 @@ export default function Discover({ events, loading, initialFilters, savedIds, on
                 </div>
                 <p className="venue"><MapPin size={14} />{event.venue}</p>
                 {event.reserved_seating && <span className="reserved-badge card">Reserved seating · pick your seat</span>}
-                <button type="button" className="details-link" onClick={() => onDetails(event)}>
-                  View details <ArrowRight size={12} />
-                </button>
-                <div className="event-bottom">
-                  <div className="price-block">
-                    <small className={!soldOut && event.seats_available <= 10 ? 'hot' : ''}>
-                      {availabilityLabel(event.seats_available)}
-                    </small>
-                  </div>
-                  <button className="book-btn" disabled={disabled} onClick={() => onBook(event)}>
-                    {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Get tickets'} {!disabled && <ArrowRight size={14} />}
+                <div className="event-footer">
+                  <button type="button" className="details-link" onClick={() => onDetails(event)}>
+                    View details <ArrowRight size={12} />
                   </button>
+                  <div className="event-bottom">
+                    <div className="price-block">
+                      <small className={!soldOut && event.seats_available <= 10 ? 'hot' : ''}>
+                        {availabilityLabel(event.seats_available)}
+                      </small>
+                    </div>
+                    <button className="book-btn" disabled={disabled} onClick={() => onBook(event)}>
+                      {soldOut ? 'Sold out' : started ? 'Started' : event.reserved_seating ? 'Choose seats' : 'Get tickets'} {!disabled && <ArrowRight size={14} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
